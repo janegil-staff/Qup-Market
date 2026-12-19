@@ -17,8 +17,18 @@ import { notFound, errorHandler } from './middleware/errorHandler.js';
 
 const app = express();
 
+// DigitalOcean / Vercel sit in front of the API
+app.set('trust proxy', 1);
+app.disable('x-powered-by');
+
 app.use(helmet());
-app.use(cors({ origin: [env.clientUrl], credentials: true }));
+app.use(
+  cors({
+    // Browsers send an Origin header; the mobile app and Stripe don't need CORS
+    origin: (origin, cb) => cb(null, !origin || env.clientUrls.includes(origin)),
+    credentials: true,
+  })
+);
 
 // Webhooks BEFORE express.json() so they keep the raw body
 app.use('/api/webhooks', webhookRoutes);

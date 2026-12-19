@@ -1,0 +1,41 @@
+# .do/app.yaml – DigitalOcean App Platform spec for the Qup Market API
+# Create with: doctl apps create --spec .do/app.yaml   (or paste into the App Platform UI)
+name: qup-market-api
+region: ams
+services:
+  - name: api
+    github:
+      repo: janegil-staff/qup-market
+      branch: main
+      deploy_on_push: true
+    source_dir: apps/api
+    environment_slug: node-js
+    build_command: npm install --omit=dev
+    run_command: node src/server.js
+    http_port: 8080
+    # Exactly one instance: background jobs (expiry, auto-release, reviews) run inside the API
+    instance_count: 1
+    instance_size_slug: apps-s-1vcpu-0.5gb
+    health_check:
+      http_path: /api/health
+    envs:
+      - { key: NODE_ENV, value: production }
+      - { key: PORT, value: "8080" }
+      - { key: CLIENT_URL, value: https://market.qupda.com }
+      - { key: CLIENT_URLS, value: "https://market.qupda.com,https://www.qupda.com" }
+      - { key: MONGODB_URI, type: SECRET, value: "CHANGE_ME" }
+      - { key: JWT_SECRET, type: SECRET, value: "CHANGE_ME" }
+      - { key: STRIPE_SECRET_KEY, type: SECRET, value: "CHANGE_ME" }
+      - { key: STRIPE_WEBHOOK_SECRET, type: SECRET, value: "CHANGE_ME" }
+      - { key: STRIPE_CONNECT_WEBHOOK_SECRET, type: SECRET, value: "CHANGE_ME" }
+      - { key: CLOUDINARY_CLOUD_NAME, type: SECRET, value: "CHANGE_ME" }
+      - { key: CLOUDINARY_API_KEY, type: SECRET, value: "CHANGE_ME" }
+      - { key: CLOUDINARY_API_SECRET, type: SECRET, value: "CHANGE_ME" }
+      - { key: CLOUDINARY_FOLDER, value: qup-market/listings }
+      - { key: ADMIN_EMAILS, value: "CHANGE_ME" }
+      - { key: PLATFORM_FEE_PERCENT, value: "5" }
+      - { key: PAYMENT_WINDOW_MINUTES, value: "30" }
+      - { key: AUTO_RELEASE_DAYS, value: "7" }
+      - { key: NOT_SHIPPED_DAYS, value: "5" }
+      - { key: SELLER_RESPONSE_DAYS, value: "3" }
+      - { key: REVIEW_WINDOW_DAYS, value: "14" }

@@ -13,15 +13,32 @@ for (const key of required) {
   if (!process.env[key]) throw new Error(`Missing env var: ${key}`);
 }
 
+const isProd = process.env.NODE_ENV === 'production';
+
 if (!process.env.STRIPE_SECRET_KEY.startsWith('sk_test_')) {
-  console.warn('⚠️  STRIPE_SECRET_KEY is not a test key. Qup Market should run in test mode.');
+  console.warn('⚠️  STRIPE_SECRET_KEY is not a test key. Qup Market is meant to run in test mode.');
+}
+if (isProd && (!process.env.STRIPE_WEBHOOK_SECRET || !process.env.STRIPE_CONNECT_WEBHOOK_SECRET)) {
+  throw new Error('Both STRIPE_WEBHOOK_SECRET and STRIPE_CONNECT_WEBHOOK_SECRET are required in production');
+}
+if (isProd && process.env.JWT_SECRET.length < 32) {
+  throw new Error('JWT_SECRET must be at least 32 characters in production');
 }
 
+const clientUrl = process.env.CLIENT_URL || 'http://localhost:3000';
+
 export const env = {
+  isProd,
   port: Number(process.env.PORT) || 4000,
   mongoUri: process.env.MONGODB_URI,
   jwtSecret: process.env.JWT_SECRET,
-  clientUrl: process.env.CLIENT_URL || 'http://localhost:3000',
+  // Main website (used for Stripe onboarding return links)
+  clientUrl,
+  // Every website origin allowed to call the API (comma-separated)
+  clientUrls: (process.env.CLIENT_URLS || clientUrl)
+    .split(',')
+    .map((u) => u.trim().replace(/\/$/, ''))
+    .filter(Boolean),
   stripeSecretKey: process.env.STRIPE_SECRET_KEY,
   stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET,
   stripeConnectWebhookSecret: process.env.STRIPE_CONNECT_WEBHOOK_SECRET,
@@ -35,12 +52,9 @@ export const env = {
     platformFeePercent: Number(process.env.PLATFORM_FEE_PERCENT ?? 5),
     paymentWindowMinutes: Number(process.env.PAYMENT_WINDOW_MINUTES ?? 30),
     autoReleaseDays: Number(process.env.AUTO_RELEASE_DAYS ?? 7),
-    // Buyer may report "not received" if a paid order isn't shipped after this many days
     notShippedDays: Number(process.env.NOT_SHIPPED_DAYS ?? 5),
-    // Seller has this many days to answer a dispute (shown to both sides)
     sellerResponseDays: Number(process.env.SELLER_RESPONSE_DAYS ?? 3),
   },
-  // Comma-separated emails that can resolve disputes
   adminEmails: (process.env.ADMIN_EMAILS || '')
     .split(',')
     .map((e) => e.trim().toLowerCase())
