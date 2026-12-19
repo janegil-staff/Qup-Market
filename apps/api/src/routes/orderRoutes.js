@@ -9,6 +9,7 @@ import {
   markShipped,
 } from '../controllers/orderController.js';
 import { confirmReceived, earnings } from '../controllers/payoutController.js';
+import { createDispute, sellerCancel } from '../controllers/disputeController.js';
 
 const router = Router();
 
@@ -19,5 +20,7 @@ router.get('/:id', requireAuth, getOrder);
 router.post('/:id/cancel', requireAuth, cancelOrder);
 router.post('/:id/ship', requireAuth, markShipped);
 router.post('/:id/confirm', requireAuth, confirmReceived);
+router.post('/:id/dispute', requireAuth, createDispute);
+router.post('/:id/seller-cancel', requireAuth, sellerCancel);
 
 export default router;

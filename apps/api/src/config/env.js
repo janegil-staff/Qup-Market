@@ -33,9 +33,16 @@ export const env = {
   },
   orders: {
     platformFeePercent: Number(process.env.PLATFORM_FEE_PERCENT ?? 5),
-    // How long a listing stays reserved while the buyer pays
     paymentWindowMinutes: Number(process.env.PAYMENT_WINDOW_MINUTES ?? 30),
-    // Days after "shipped" before money is released automatically (step 4)
     autoReleaseDays: Number(process.env.AUTO_RELEASE_DAYS ?? 7),
+    // Buyer may report "not received" if a paid order isn't shipped after this many days
+    notShippedDays: Number(process.env.NOT_SHIPPED_DAYS ?? 5),
+    // Seller has this many days to answer a dispute (shown to both sides)
+    sellerResponseDays: Number(process.env.SELLER_RESPONSE_DAYS ?? 3),
   },
+  // Comma-separated emails that can resolve disputes
+  adminEmails: (process.env.ADMIN_EMAILS || '')
+    .split(',')
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean),
 };

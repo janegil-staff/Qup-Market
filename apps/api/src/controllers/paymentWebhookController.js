@@ -3,6 +3,7 @@ import { stripe } from '../config/stripe.js';
 import { env } from '../config/env.js';
 import Order from '../models/Order.js';
 import { markOrderPaid } from '../services/orderService.js';
+import { handleChargeback } from '../services/disputeService.js';
 
 // POST /api/webhooks/stripe  (raw body) – platform events
 export async function paymentWebhook(req, res) {
@@ -19,21 +20,25 @@ export async function paymentWebhook(req, res) {
   }
 
   try {
-    const pi = event.data.object;
+    const obj = event.data.object;
 
     switch (event.type) {
       case 'payment_intent.succeeded':
-        await markOrderPaid(pi);
+        await markOrderPaid(obj);
         break;
 
       case 'payment_intent.payment_failed': {
-        const order = await Order.findOne({ 'stripe.paymentIntentId': pi.id });
+        const order = await Order.findOne({ 'stripe.paymentIntentId': obj.id });
         if (order && order.status === 'pending_payment') {
-          order.log('payment_failed', 'stripe', pi.last_payment_error?.message);
-          await order.save(); // buyer can try again until the window closes
+          order.log('payment_failed', 'stripe', obj.last_payment_error?.message);
+          await order.save();
         }
         break;
       }
+
+      case 'charge.dispute.created':
+        await handleChargeback(obj);
+        break;
 
       default:
         break;

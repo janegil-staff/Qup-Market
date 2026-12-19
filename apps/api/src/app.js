@@ -9,6 +9,8 @@ import connectRoutes from './routes/connectRoutes.js';
 import uploadRoutes from './routes/uploadRoutes.js';
 import listingRoutes from './routes/listingRoutes.js';
 import orderRoutes from './routes/orderRoutes.js';
+import disputeRoutes from './routes/disputeRoutes.js';
+import adminRoutes from './routes/adminRoutes.js';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
 
 const app = express();
@@ -27,6 +29,8 @@ app.use('/api/connect', connectRoutes);
 app.use('/api/uploads', uploadRoutes);
 app.use('/api/listings', listingRoutes);
 app.use('/api/orders', orderRoutes);
+app.use('/api/disputes', disputeRoutes);
+app.use('/api/admin', adminRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
