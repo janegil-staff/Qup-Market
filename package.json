@@ -1,10 +1,11 @@
 {
   "name": "qup-market",
   "private": true,
-  "workspaces": ["apps/*"],
+  "workspaces": ["apps/api", "apps/web"],
   "scripts": {
     "dev:api": "npm run dev --workspace apps/api",
     "dev:web": "npm run dev --workspace apps/web",
-    "build:web": "npm run build --workspace apps/web"
+    "build:web": "npm run build --workspace apps/web",
+    "dev:mobile": "cd apps/mobile && npx expo start"
   }
 }
