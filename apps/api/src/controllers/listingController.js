@@ -133,6 +133,9 @@ export async function getListing(req, res, next) {
 // POST /api/listings  -> always created as draft
 export async function createListing(req, res, next) {
   try {
+    if (req.user.isSeed) {
+      return res.status(403).json({ error: 'Demo accounts can’t publish listings or pay. Create your own account to try it.', code: 'DEMO_ACCOUNT' });
+    }
     const data = pick(req.body);
     data.images = sanitizeImages(data.images);
     const listing = await Listing.create({ ...data, seller: req.user._id, status: 'draft' });
@@ -175,6 +178,9 @@ export async function updateListing(req, res, next) {
 // POST /api/listings/:id/publish  -> seller must have finished Stripe onboarding
 export async function publishListing(req, res, next) {
   try {
+    if (req.user.isSeed) {
+      return res.status(403).json({ error: 'Demo accounts can’t publish listings or pay. Create your own account to try it.', code: 'DEMO_ACCOUNT' });
+    }
     const listing = await findOwned(req, res);
     if (!listing) return;
 

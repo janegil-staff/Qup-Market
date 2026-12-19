@@ -22,6 +22,11 @@ export default function ListingCard({ listing, width }) {
           <Text style={[type.small, { alignSelf: 'center' }]}>No photo</Text>
         )}
         <PriceTag ore={listing.priceOre} size="sm" style={styles.tag} />
+        {listing.isSeed && (
+          <View style={styles.demo}>
+            <Text style={styles.demoText}>Demo</Text>
+          </View>
+        )}
         {listing.status === 'reserved' && (
           <View style={styles.reserved}>
             <Text style={styles.reservedText}>Reserved</Text>
@@ -43,6 +48,8 @@ const styles = StyleSheet.create({
   photo: { borderRadius: 6, overflow: 'hidden', backgroundColor: colors.mist, justifyContent: 'center' },
   tag: { position: 'absolute', left: 0, bottom: 10 },
   reserved: { position: 'absolute', right: 6, top: 6, backgroundColor: colors.ink, borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2 },
+  demo: { position: 'absolute', left: 6, top: 6, backgroundColor: 'rgba(245,246,244,0.9)', borderRadius: 4, paddingHorizontal: 5, paddingVertical: 1 },
+  demoText: { color: colors.slate, fontFamily: fonts.semibold, fontSize: 10 },
   reservedText: { color: colors.snow, fontFamily: fonts.semibold, fontSize: 11 },
   title: { fontFamily: fonts.medium, fontSize: 15, color: colors.ink, marginTop: 8 },
   meta: { flexDirection: 'row', justifyContent: 'space-between', gap: 6 },

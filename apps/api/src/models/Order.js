@@ -137,4 +137,7 @@ orderSchema.post('save', function notifyStatusChange(doc) {
   import('../services/notify.js').then((m) => m.onOrderStatus(doc)).catch(() => {});
 });
 
+// Demo data from the admin panel (removed again with "Remove demo data")
+orderSchema.add({ isSeed: { type: Boolean, index: true } });
+
 export default mongoose.model('Order', orderSchema);

@@ -28,6 +28,9 @@ export async function checkout(req, res, next) {
   try {
     const { listingId, delivery, shippingAddress } = req.body;
     const buyer = req.user;
+    if (buyer.isSeed) {
+      return res.status(403).json({ error: 'Demo accounts can’t pay. Create your own account to try it.', code: 'DEMO_ACCOUNT' });
+    }
 
     if (!['shipping', 'pickup'].includes(delivery)) {
       return res.status(400).json({ error: 'delivery must be "shipping" or "pickup"' });
@@ -36,6 +39,9 @@ export async function checkout(req, res, next) {
     const listing = await Listing.findById(listingId);
     if (!listing || listing.status === 'removed' || listing.status === 'draft') {
       return res.status(404).json({ error: 'Listing not found' });
+    }
+    if (listing.isSeed) {
+      return res.status(409).json({ error: 'This is a demo listing, so it can’t be bought.', code: 'DEMO_LISTING' });
     }
     if (listing.seller.toString() === buyer._id.toString()) {
       return res.status(400).json({ error: "You can't buy your own listing" });

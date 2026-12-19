@@ -21,4 +21,7 @@ const reportSchema = new mongoose.Schema(
 // One open report per person per listing
 reportSchema.index({ listing: 1, reporter: 1 }, { unique: true });
 
+// Demo data from the admin panel (removed again with "Remove demo data")
+reportSchema.add({ isSeed: { type: Boolean, index: true } });
+
 export default mongoose.model('Report', reportSchema);

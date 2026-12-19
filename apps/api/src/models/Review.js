@@ -40,4 +40,7 @@ reviewSchema.set('toJSON', {
   },
 });
 
+// Demo data from the admin panel (removed again with "Remove demo data")
+reviewSchema.add({ isSeed: { type: Boolean, index: true } });
+
 export default mongoose.model('Review', reviewSchema);

@@ -16,6 +16,7 @@ export function applyAccountStatus(user, account) {
 export async function startOnboarding(req, res, next) {
   try {
     const user = req.user;
+    if (user.isSeed) return res.status(403).json({ error: 'Demo accounts have no Stripe account', code: 'DEMO_ACCOUNT' });
 
     if (!user.stripe.accountId) {
       const account = await stripe.accounts.create({
@@ -50,6 +51,8 @@ export async function startOnboarding(req, res, next) {
 export async function getStatus(req, res, next) {
   try {
     const user = req.user;
+    // Demo sellers have a pretend payout setup – don't ask Stripe about it
+    if (user.isSeed) return res.json({ connected: true, canSell: false, demo: true, detailsSubmitted: true, payoutsEnabled: false, requirements: [] });
     if (!user.stripe.accountId) {
       return res.json({ connected: false, canSell: false });
     }
@@ -73,6 +76,7 @@ export async function getStatus(req, res, next) {
 // One-time login link to the seller's Stripe Express dashboard (payouts, bank account).
 export async function dashboardLink(req, res, next) {
   try {
+    if (req.user.isSeed) return res.status(403).json({ error: 'Demo accounts have no Stripe account', code: 'DEMO_ACCOUNT' });
     if (!req.user.stripe.accountId) {
       return res.status(400).json({ error: 'No Stripe account yet' });
     }

@@ -75,6 +75,7 @@ Payments use Stripe Connect's **separate charges and transfers**: the charge lan
 - Overview: sales, fees earned, money on hold, open cases and reports, paid orders per day
 - Orders, users and listings with search and filters; dispute desk; reported listings
 - Roles: user, moderator (admin pages, no role changes) and admin; `ADMIN_EMAILS` are always admin
+- Demo data: one click fills the market with sellers, listings with matching photos (Pexels or Openverse), orders in every state, reviews, a case and reports – and one click removes it
 
 **App extras**
 - Push notifications on every order change: *"You sold something – ship it now"*, *"Your item is on its way"*, *"You've been paid"*

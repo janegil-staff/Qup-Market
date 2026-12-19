@@ -6,6 +6,7 @@ import { listDisputes, adminResolve } from '../controllers/adminDisputeControlle
 import { adminHideReview } from '../controllers/reviewController.js';
 import { listReports, resolveReport, blockUser, unblockUser } from '../controllers/reportController.js';
 import { overview, listOrders, listUsers, getUser, listListings, removeListing, setRole } from '../controllers/adminController.js';
+import { getSeed, postSeed, deleteSeed } from '../controllers/seedController.js';
 
 const router = Router();
 
@@ -26,5 +27,10 @@ router.post('/disputes/:id/resolve', adminResolve);
 router.get('/reports', listReports);
 router.post('/reports/:id/resolve', resolveReport);
 router.delete('/reviews/:id', adminHideReview);
+
+// Demo data – admins only
+router.get('/seed', requireAdmin, getSeed);
+router.post('/seed', requireAdmin, postSeed);
+router.delete('/seed', requireAdmin, deleteSeed);
 
 export default router;

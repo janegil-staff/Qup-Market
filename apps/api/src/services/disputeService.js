@@ -21,6 +21,12 @@ export async function refundBuyer(order, amountOre, by, note) {
   const amount = Math.min(amountOre, order.amounts.totalOre);
   if (amount <= 0) throw httpError(400, 'Refund amount must be more than 0');
 
+  if (order.isSeed) {
+    order.stripe.refundId = 'demo';
+    order.log(amount === order.amounts.totalOre ? 'refunded' : 'partially_refunded', by, note || 'Demo order – no money moved');
+    return { id: 'demo' };
+  }
+
   const refund = await stripe.refunds.create(
     {
       payment_intent: order.stripe.paymentIntentId,
@@ -38,6 +44,10 @@ export async function refundBuyer(order, amountOre, by, note) {
 // Pay the seller a reduced amount after a partial refund
 async function paySellerPart(order, amountOre) {
   if (amountOre <= 0) return null;
+  if (order.isSeed) {
+    order.stripe.transferId = 'demo';
+    return { id: 'demo' };
+  }
   const seller = await User.findById(order.seller);
   if (!seller?.stripe?.accountId) throw httpError(409, 'Seller has no Stripe account');
 

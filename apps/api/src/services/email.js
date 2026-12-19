@@ -34,6 +34,8 @@ export function layout({ heading, paragraphs, button, footnote }) {
  */
 export async function sendEmail({ to, subject, html, text }) {
   if (!to) return;
+  // Demo users get no real email
+  if (String(to).toLowerCase().endsWith('@demo.qupda.com')) return;
   if (!resend) {
     console.log(`📧 [dev email] to=${to} subject="${subject}"\n${text || ''}`);
     return;

@@ -70,6 +70,7 @@ function tell(userIds, { title, body, appPath, webPath, subject, paragraphs, but
 
 // Called from the Order model whenever an order's status changes
 export function onOrderStatus(order) {
+  if (order.isSeed) return undefined;
   const t = order.snapshot?.title || 'your item';
   const title = escape(t);
   const appPath = `/order/${order._id}`;
@@ -156,6 +157,7 @@ export function onOrderStatus(order) {
 
 // Called from the Dispute model when a message is added
 export function onDisputeMessage(dispute, message) {
+  if (dispute.isSeed) return undefined;
   if (!message || message.role === 'system') return undefined;
   const to =
     message.role === 'buyer' ? [dispute.seller] : message.role === 'seller' ? [dispute.buyer] : [dispute.buyer, dispute.seller];

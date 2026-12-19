@@ -12,6 +12,7 @@ const NAV = [
   ['/admin/listings', 'Listings'],
   ['/admin/disputes', 'Disputes'],
   ['/admin/reports', 'Reports'],
+  ['/admin/demo-data', 'Demo data', 'admin'],
 ];
 
 export default function AdminLayout({ children }) {
@@ -41,7 +42,7 @@ export default function AdminLayout({ children }) {
           </p>
         </div>
         <nav aria-label="Admin" className="-mx-4 flex gap-1 overflow-x-auto px-4 lg:mx-0 lg:flex-col lg:px-0">
-          {NAV.map(([href, label]) => (
+          {NAV.filter(([, , only]) => !only || user.isAdmin).map(([href, label]) => (
             <Link
               key={href}
               href={href}

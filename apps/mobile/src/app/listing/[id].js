@@ -41,7 +41,7 @@ export default function ListingScreen() {
 
   const l = data.listing;
   const seller = l.seller;
-  const available = l.status === 'active' && !data.isOwner;
+  const available = l.status === 'active' && !data.isOwner && !l.isSeed;
   const photoH = width * 1.1;
 
   const buy = () => {
@@ -140,7 +140,9 @@ export default function ListingScreen() {
           </>
         ) : (
           <Text style={[type.body, { textAlign: 'center' }]}>
-            {data.isOwner
+            {l.isSeed
+              ? 'Demo listing – it shows how Qup Market works, but it can’t be bought.'
+              : data.isOwner
               ? 'This is your listing.'
               : l.status === 'reserved'
                 ? 'Someone is paying for this right now.'

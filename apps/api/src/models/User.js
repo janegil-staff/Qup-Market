@@ -60,4 +60,7 @@ userSchema.set('toJSON', {
   },
 });
 
+// Demo data from the admin panel (removed again with "Remove demo data")
+userSchema.add({ isSeed: { type: Boolean, index: true } });
+
 export default mongoose.model('User', userSchema);

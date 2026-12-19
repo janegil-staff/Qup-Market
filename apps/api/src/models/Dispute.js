@@ -79,4 +79,7 @@ disputeSchema.post('save', function notifyNewMessage(doc) {
   import('../services/notify.js').then((m) => m.onDisputeMessage(doc, last)).catch(() => {});
 });
 
+// Demo data from the admin panel (removed again with "Remove demo data")
+disputeSchema.add({ isSeed: { type: Boolean, index: true } });
+
 export default mongoose.model('Dispute', disputeSchema);

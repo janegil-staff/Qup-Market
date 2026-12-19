@@ -22,6 +22,9 @@ export default function ListingCard({ listing, priority = false }) {
           <div className="grid h-full place-items-center text-sm text-slate">No photo</div>
         )}
         <PriceTag ore={listing.priceOre} size="sm" className="absolute bottom-3 left-0" />
+        {listing.isSeed && (
+          <span className="absolute left-2 top-2 rounded bg-snow/90 px-1.5 py-0.5 text-[11px] font-semibold text-slate">Demo</span>
+        )}
         {listing.status === 'reserved' && (
           <span className="absolute right-2 top-2 rounded bg-ink px-2 py-0.5 text-xs font-semibold text-snow">
             Reserved

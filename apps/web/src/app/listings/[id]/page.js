@@ -72,7 +72,11 @@ export default async function ListingPage({ params }) {
             <Fact label="Pickup" value={l.pickup ? 'Possible' : 'Not offered'} />
           </dl>
 
-          {available ? (
+          {l.isSeed ? (
+            <p className="rounded-lg bg-mist px-4 py-3 text-sm">
+              <span className="font-semibold">Demo listing.</span> It shows how Qup Market works, but it can’t be bought.
+            </p>
+          ) : available ? (
             <div className="space-y-3">
               <Link href={`/checkout/${l._id}`} className="btn-primary w-full py-3.5 text-base">
                 Buy now

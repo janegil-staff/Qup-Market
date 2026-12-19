@@ -63,7 +63,7 @@ export async function markOrderPaid(paymentIntent) {
 
 // Cancel orders whose payment window ran out. Runs on a timer.
 export async function expireStaleOrders() {
-  const stale = await Order.find({ status: 'pending_payment', expiresAt: { $lt: new Date() } }).limit(100);
+  const stale = await Order.find({ status: 'pending_payment', expiresAt: { $lt: new Date() }, isSeed: { $ne: true } }).limit(100);
   for (const order of stale) {
     try {
       if (order.stripe.paymentIntentId) {

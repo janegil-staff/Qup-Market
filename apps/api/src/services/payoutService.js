@@ -36,6 +36,17 @@ export async function releaseFunds(orderId, by) {
     throw err;
   }
 
+  // Demo orders (Admin → Demo data) complete without touching Stripe
+  if (order.isSeed) {
+    order.status = 'completed';
+    order.completedAt = new Date();
+    order.release.by = by;
+    order.release.nextAttemptAt = undefined;
+    order.log('released', by, 'Demo order – no money moved');
+    await order.save();
+    return { order };
+  }
+
   const seller = await User.findById(order.seller);
   if (!seller?.stripe?.accountId) {
     return failRelease(order, by, 'Seller has no Stripe account');
@@ -94,6 +105,7 @@ async function failRelease(order, by, message) {
 export async function autoReleaseDueOrders() {
   const due = await Order.find({
     status: 'shipped',
+    isSeed: { $ne: true },
     autoReleaseAt: { $lte: new Date() },
     'release.nextAttemptAt': { $not: { $gt: new Date() } },
   })
