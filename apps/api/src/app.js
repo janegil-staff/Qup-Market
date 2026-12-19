@@ -10,6 +10,8 @@ import uploadRoutes from './routes/uploadRoutes.js';
 import listingRoutes from './routes/listingRoutes.js';
 import orderRoutes from './routes/orderRoutes.js';
 import disputeRoutes from './routes/disputeRoutes.js';
+import reviewRoutes from './routes/reviewRoutes.js';
+import userRoutes from './routes/userRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
 
@@ -30,6 +32,8 @@ app.use('/api/uploads', uploadRoutes);
 app.use('/api/listings', listingRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/disputes', disputeRoutes);
+app.use('/api/reviews', reviewRoutes);
+app.use('/api/users', userRoutes);
 app.use('/api/admin', adminRoutes);
 
 app.use(notFound);
