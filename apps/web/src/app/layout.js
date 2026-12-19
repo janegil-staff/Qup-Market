@@ -8,6 +8,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 
 export const metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://market.qupda.com'),
   title: { default: 'Qup Market – second-hand with safe payment', template: '%s – Qup Market' },
   description:
     'Buy and sell second-hand. You pay Qup Market, we hold the money until the item arrives, then the seller gets paid.',

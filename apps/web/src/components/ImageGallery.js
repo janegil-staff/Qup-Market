@@ -14,7 +14,7 @@ export default function ImageGallery({ images = [], title }) {
   return (
     <div className="space-y-3">
       <div
-        className="relative aspect-[4/5] overflow-hidden rounded-lg bg-mist sm:aspect-[5/4]"
+        className="relative aspect-[4/5] max-h-[78vh] w-full overflow-hidden rounded-lg bg-mist"
         onKeyDown={(e) => {
           if (e.key === 'ArrowLeft') go(-1);
           if (e.key === 'ArrowRight') go(1);

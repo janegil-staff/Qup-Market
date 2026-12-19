@@ -80,7 +80,7 @@ function HowTag() {
   const steps = [
     ['You pay Qup Market', 'Card, Apple Pay or Google Pay.'],
     ['We hold the money', 'The seller ships or you pick it up.'],
-    ['The seller gets paid', 'When you confirm it arrived as described.'],
+    ['The seller gets paid', 'Once you confirm it arrived.'],
   ];
   return (
     <div className="relative mx-auto mt-6 w-full max-w-[19rem] sm:max-w-sm md:mx-0 md:mt-0">

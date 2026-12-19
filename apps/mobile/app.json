@@ -25,7 +25,6 @@
       "expo-router",
       "expo-secure-store",
       "expo-font",
-      "expo-splash-screen",
       "expo-web-browser",
       [
         "expo-image-picker",
@@ -46,10 +45,22 @@
         {
           "color": "#13233A"
         }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 180,
+          "resizeMode": "contain",
+          "backgroundColor": "#13233A"
+        }
       ]
     ],
     "experiments": {
       "typedRoutes": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
     }
   }
 }
