@@ -8,7 +8,7 @@ import Stars from '@/components/Stars';
 export async function generateMetadata({ params }) {
   const { id } = await params;
   const data = await serverGet(`/api/users/${id}`);
-  return { title: data?.user?.name ? `${data.user.name} on Qup Market` : 'Profile' };
+  return { title: data?.user?.name ? `${data.user.name}` : 'Profile' };
 }
 
 export default async function UserPage({ params }) {
@@ -24,73 +24,89 @@ export default async function UserPage({ params }) {
   const totalStars = Object.values(stars).reduce((a, b) => a + b, 0);
 
   return (
-    <div className="space-y-10">
-      <section className="card flex flex-col gap-6 p-6 sm:flex-row sm:items-center">
-        <span className="grid h-20 w-20 place-items-center rounded-full bg-brand-100 text-3xl font-bold text-brand-700">
-          {u.name?.[0]?.toUpperCase()}
-        </span>
-        <div className="flex-1">
-          <h1 className="text-2xl font-bold">{u.name}</h1>
-          <Stars value={u.ratingAvg} count={u.ratingCount} size="text-base" />
-          <p className="mt-1 text-sm text-slate-500">
-            Member since {formatDate(u.memberSince)} · {u.soldCount} sold
-          </p>
-        </div>
-        {totalStars > 0 && (
-          <div className="w-full space-y-1 sm:w-56">
-            {[5, 4, 3, 2, 1].map((n) => (
-              <div key={n} className="flex items-center gap-2 text-xs">
-                <span className="w-3">{n}</span>
-                <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100">
-                  <div
-                    className="h-full rounded-full bg-amber-400"
-                    style={{ width: `${((stars[n] || 0) / totalStars) * 100}%` }}
-                  />
-                </div>
-                <span className="w-5 text-right text-slate-500">{stars[n] || 0}</span>
-              </div>
-            ))}
+    <div className="space-y-14">
+      <section className="grid gap-8 border-b border-frost pb-10 md:grid-cols-[1fr_auto] md:items-end">
+        <div className="flex items-center gap-5">
+          <span className="grid h-20 w-20 shrink-0 place-items-center rounded-full bg-ink font-display text-3xl font-bold text-snow">
+            {u.name?.[0]?.toUpperCase()}
+          </span>
+          <div>
+            <h1 className="text-3xl font-extrabold sm:text-4xl">{u.name}</h1>
+            <Stars value={u.ratingAvg} count={u.ratingCount} size="text-base" />
           </div>
-        )}
+        </div>
+        <dl className="flex gap-8 text-sm">
+          <div>
+            <dt className="text-slate">Sold</dt>
+            <dd className="font-display text-2xl font-bold">{u.soldCount}</dd>
+          </div>
+          <div>
+            <dt className="text-slate">For sale</dt>
+            <dd className="font-display text-2xl font-bold">{profile.activeListings.length}</dd>
+          </div>
+          <div>
+            <dt className="text-slate">Member since</dt>
+            <dd className="font-display text-2xl font-bold">{new Date(u.memberSince).getFullYear()}</dd>
+          </div>
+        </dl>
       </section>
 
-      <section>
-        <h2 className="mb-4 text-lg font-bold">For sale ({profile.activeListings.length})</h2>
+      <section className="space-y-5">
+        <h2 className="text-2xl font-bold">For sale</h2>
         {profile.activeListings.length ? (
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
             {profile.activeListings.map((l) => (
               <ListingCard key={l._id} listing={l} />
             ))}
           </div>
         ) : (
-          <p className="text-slate-500">Nothing for sale right now.</p>
+          <p className="text-slate">{u.name} has nothing for sale right now.</p>
         )}
       </section>
 
-      <section>
-        <h2 className="mb-4 text-lg font-bold">Reviews from buyers</h2>
-        {reviews?.items?.length ? (
-          <ul className="space-y-3">
-            {reviews.items.map((r) => (
-              <li key={r._id} className="card p-4">
-                <div className="flex items-center justify-between">
-                  <Stars value={r.rating} />
-                  <span className="text-xs text-slate-500">{formatDate(r.createdAt)}</span>
+      <section className="grid gap-10 md:grid-cols-[16rem_1fr]">
+        <div className="space-y-4">
+          <h2 className="text-2xl font-bold">What buyers say</h2>
+          {totalStars > 0 && (
+            <div className="space-y-1.5">
+              {[5, 4, 3, 2, 1].map((n) => (
+                <div key={n} className="grid grid-cols-[1.25rem_1fr_1.5rem] items-center gap-2 text-sm">
+                  <span className="text-slate">{n}★</span>
+                  <span className="h-1.5 overflow-hidden rounded-full bg-mist">
+                    <span
+                      className="block h-full rounded-full bg-tag-deep"
+                      style={{ width: `${((stars[n] || 0) / totalStars) * 100}%` }}
+                    />
+                  </span>
+                  <span className="text-right text-slate">{stars[n] || 0}</span>
                 </div>
-                {r.text && <p className="mt-2 text-slate-700">{r.text}</p>}
-                <p className="mt-2 text-xs text-slate-500">
-                  {r.reviewer?.name} · bought “{r.snapshot?.title}”
+              ))}
+            </div>
+          )}
+        </div>
+
+        {reviews?.items?.length ? (
+          <ul className="divide-y divide-frost border-y border-frost">
+            {reviews.items.map((r) => (
+              <li key={r._id} className="space-y-2 py-5">
+                <div className="flex items-center justify-between gap-4">
+                  <Stars value={r.rating} />
+                  <time className="text-[13px] text-slate">{formatDate(r.createdAt)}</time>
+                </div>
+                {r.text && <p className="max-w-prose">{r.text}</p>}
+                <p className="text-[13px] text-slate">
+                  {r.reviewer?.name} bought {r.snapshot?.title ? `“${r.snapshot.title}”` : 'an item'}
                 </p>
                 {r.reply?.text && (
-                  <p className="mt-3 rounded-xl bg-slate-50 p-3 text-sm">
-                    <span className="font-semibold">{u.name} replied:</span> {r.reply.text}
+                  <p className="ml-4 border-l-2 border-tag pl-4 text-sm text-ink-soft">
+                    <span className="font-semibold text-ink">{u.name}:</span> {r.reply.text}
                   </p>
                 )}
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-slate-500">No reviews yet.</p>
+          <p className="text-slate">No reviews yet. They appear after completed sales.</p>
         )}
       </section>
     </div>

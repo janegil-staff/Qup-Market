@@ -75,8 +75,8 @@ export default function MyListingsPage() {
                     {l.title}
                   </Link>
                   <p className="text-sm text-slate-500">
-                    {formatPrice(l.priceOre)} · updated {timeAgo(l.updatedAt)}
-                    {l.status === 'active' && ` · ${l.views} views`}
+                    {formatPrice(l.priceOre)}, updated {timeAgo(l.updatedAt)}
+                    {l.status === 'active' && `, ${l.views} views`}
                   </p>
                 </div>
                 <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${style}`}>{label}</span>

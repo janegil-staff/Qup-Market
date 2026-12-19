@@ -31,51 +31,59 @@ export default function AuthForm({ mode }) {
     }
   };
 
+  const otherHref = `/${isLogin ? 'register' : 'login'}${next !== '/' ? `?next=${encodeURIComponent(next)}` : ''}`;
+
   return (
-    <div className="mx-auto max-w-sm py-8">
-      <h1 className="text-2xl font-bold">{isLogin ? 'Welcome back' : 'Create your account'}</h1>
-      <p className="mt-1 text-slate-500">
-        {isLogin ? 'Log in to buy and sell.' : 'Free to join. Buy safely, sell in minutes.'}
+    <div className="mx-auto max-w-sm py-6 sm:py-12">
+      <h1 className="text-4xl font-extrabold">{isLogin ? 'Log in' : 'Create an account'}</h1>
+      <p className="mt-2 text-slate">
+        {isLogin ? 'Pick up where you left off.' : 'Free to join. You need an account to buy or sell.'}
       </p>
 
-      <form onSubmit={submit} className="mt-6 space-y-3">
+      <form onSubmit={submit} className="mt-8 space-y-4">
         {!isLogin && (
-          <input className="input" placeholder="Your name" value={form.name} onChange={set('name')} required />
+          <Field label="Name">
+            <input className="input" autoComplete="name" value={form.name} onChange={set('name')} required />
+          </Field>
         )}
-        <input
-          className="input"
-          type="email"
-          placeholder="Email"
-          autoComplete="email"
-          value={form.email}
-          onChange={set('email')}
-          required
-        />
-        <input
-          className="input"
-          type="password"
-          placeholder={isLogin ? 'Password' : 'Password (at least 8 characters)'}
-          autoComplete={isLogin ? 'current-password' : 'new-password'}
-          minLength={8}
-          value={form.password}
-          onChange={set('password')}
-          required
-        />
-        {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-        <button className="btn-primary w-full py-3" disabled={busy}>
-          {busy ? 'Please wait…' : isLogin ? 'Log in' : 'Sign up'}
+        <Field label="Email">
+          <input className="input" type="email" autoComplete="email" value={form.email} onChange={set('email')} required />
+        </Field>
+        <Field label="Password" hint={isLogin ? null : 'At least 8 characters'}>
+          <input
+            className="input"
+            type="password"
+            autoComplete={isLogin ? 'current-password' : 'new-password'}
+            minLength={8}
+            value={form.password}
+            onChange={set('password')}
+            required
+          />
+        </Field>
+        {error && <p role="alert" className="rounded-lg bg-alert/10 px-3 py-2.5 text-sm text-alert">{error}</p>}
+        <button className="btn-primary w-full py-3 text-base" disabled={busy}>
+          {busy ? (isLogin ? 'Logging in…' : 'Creating account…') : isLogin ? 'Log in' : 'Create account'}
         </button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-slate-500">
-        {isLogin ? 'New here? ' : 'Already have an account? '}
-        <Link
-          href={`/${isLogin ? 'register' : 'login'}${next !== '/' ? `?next=${encodeURIComponent(next)}` : ''}`}
-          className="font-semibold text-brand-700 hover:underline"
-        >
-          {isLogin ? 'Create an account' : 'Log in'}
+      <p className="mt-8 border-t border-frost pt-6 text-sm text-slate">
+        {isLogin ? 'No account yet? ' : 'Already have an account? '}
+        <Link href={otherHref} className="font-semibold text-ink underline decoration-tag decoration-2 underline-offset-4">
+          {isLogin ? 'Create one' : 'Log in'}
         </Link>
       </p>
     </div>
+  );
+}
+
+function Field({ label, hint, children }) {
+  return (
+    <label className="block space-y-1.5">
+      <span className="flex justify-between text-sm font-medium">
+        {label}
+        {hint && <span className="font-normal text-slate">{hint}</span>}
+      </span>
+      {children}
+    </label>
   );
 }

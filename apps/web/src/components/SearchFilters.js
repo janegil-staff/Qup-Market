@@ -2,68 +2,60 @@
 import Link from 'next/link';
 import { CATEGORY_LABELS, CONDITION_LABELS } from '@/lib/format';
 
-// Plain GET form – works without JavaScript and keeps the URL shareable
+function buildHref(params, changes) {
+  const q = new URLSearchParams();
+  for (const [k, v] of Object.entries({ ...params, ...changes })) if (v && k !== 'page') q.set(k, v);
+  const s = q.toString();
+  return s ? `/?${s}` : '/';
+}
+
+// Category tabs + compact filter row. Plain GET form: works without JS, URLs are shareable.
 export default function SearchFilters({ params }) {
   const p = params || {};
-  const chipHref = (category) => {
-    const q = new URLSearchParams();
-    for (const [k, v] of Object.entries(p)) if (v && k !== 'page' && k !== 'category') q.set(k, v);
-    if (category) q.set('category', category);
-    const s = q.toString();
-    return s ? `/?${s}` : '/';
-  };
 
   return (
     <div className="space-y-4">
-      <form action="/" className="card grid gap-3 p-3 sm:grid-cols-[1fr_auto_auto_auto_auto]">
-        <input name="q" defaultValue={p.q} placeholder="Search for anything…" className="input" />
-        <select name="condition" defaultValue={p.condition || ''} className="input sm:w-36">
+      <nav aria-label="Categories" className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+        <ul className="flex gap-6 border-b border-frost text-sm">
+          {[[null, 'Everything'], ...Object.entries(CATEGORY_LABELS)].map(([v, label]) => {
+            const active = (p.category || null) === v;
+            return (
+              <li key={label} className="shrink-0">
+                <Link
+                  href={buildHref(p, { category: v })}
+                  aria-current={active ? 'page' : undefined}
+                  className={`relative block pb-3 pt-1 transition-colors ${
+                    active ? 'font-semibold text-ink' : 'text-slate hover:text-ink'
+                  }`}
+                >
+                  {label}
+                  {active && <span className="absolute inset-x-0 -bottom-px h-[3px] rounded-t bg-tag" />}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+
+      <form action="/" className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+        {p.q && <input type="hidden" name="q" value={p.q} />}
+        {p.category && <input type="hidden" name="category" value={p.category} />}
+        <select name="condition" defaultValue={p.condition || ''} aria-label="Condition" className="input col-span-2 py-2 text-sm sm:w-auto">
           <option value="">Any condition</option>
           {Object.entries(CONDITION_LABELS).map(([v, l]) => (
-            <option key={v} value={v}>
-              {l}
-            </option>
+            <option key={v} value={v}>{l}</option>
           ))}
         </select>
-        <div className="flex gap-2">
-          <input name="minPrice" defaultValue={p.minPrice} placeholder="Min kr" inputMode="numeric" className="input w-24" />
-          <input name="maxPrice" defaultValue={p.maxPrice} placeholder="Max kr" inputMode="numeric" className="input w-24" />
-        </div>
-        <select name="sort" defaultValue={p.sort || 'newest'} className="input sm:w-40">
-          <option value="newest">Newest</option>
-          <option value="price-asc">Price: low to high</option>
-          <option value="price-desc">Price: high to low</option>
-          <option value="relevance">Best match</option>
+        <input name="minPrice" defaultValue={p.minPrice} placeholder="From kr" inputMode="numeric" aria-label="Lowest price" className="input py-2 text-sm sm:w-28" />
+        <input name="maxPrice" defaultValue={p.maxPrice} placeholder="To kr" inputMode="numeric" aria-label="Highest price" className="input py-2 text-sm sm:w-28" />
+        <select name="sort" defaultValue={p.sort || 'newest'} aria-label="Sort" className="input py-2 text-sm sm:w-auto">
+          <option value="newest">Newest first</option>
+          <option value="price-asc">Cheapest first</option>
+          <option value="price-desc">Most expensive first</option>
+          {p.q && <option value="relevance">Best match</option>}
         </select>
-        {p.category && <input type="hidden" name="category" value={p.category} />}
-        <button className="btn-primary">Search</button>
+        <button className="btn-ghost py-2">Apply</button>
       </form>
-
-      <div className="flex gap-2 overflow-x-auto pb-1">
-        <Chip href={chipHref(null)} active={!p.category}>
-          All
-        </Chip>
-        {Object.entries(CATEGORY_LABELS).map(([v, l]) => (
-          <Chip key={v} href={chipHref(v)} active={p.category === v}>
-            {l}
-          </Chip>
-        ))}
-      </div>
     </div>
-  );
-}
-
-function Chip({ href, active, children }) {
-  return (
-    <Link
-      href={href}
-      className={`shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-medium transition ${
-        active
-          ? 'border-brand-600 bg-brand-600 text-white'
-          : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
-      }`}
-    >
-      {children}
-    </Link>
   );
 }

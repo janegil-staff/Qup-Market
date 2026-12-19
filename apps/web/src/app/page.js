@@ -14,67 +14,124 @@ export default async function HomePage({ searchParams }) {
 
   const page = Number(params.page) || 1;
   const pageHref = (n) => `/?${new URLSearchParams({ ...params, page: String(n) })}`;
-  const filtered = Object.keys(params).some((k) => k !== 'page');
+  const browsing = Object.keys(params).some((k) => k !== 'page');
 
   return (
-    <div className="space-y-8">
-      {!filtered && (
-        <section className="overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600 to-emerald-800 px-6 py-10 text-white sm:px-10">
-          <h1 className="max-w-xl text-3xl font-extrabold tracking-tight sm:text-4xl">
-            Buy and sell second-hand — without the risk.
-          </h1>
-          <p className="mt-3 max-w-xl text-emerald-50">
-            Pay safely by card. We hold the money until you've received the item, then the seller gets paid.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3 text-sm">
-            {['Money held until delivery', 'Disputes handled for you', 'Verified sellers'].map((t) => (
-              <span key={t} className="rounded-full bg-white/15 px-3 py-1.5 font-medium">
-                ✓ {t}
-              </span>
-            ))}
-          </div>
-        </section>
-      )}
+    <div className="space-y-10">
+      {browsing ? <SearchBar q={params.q} compact /> : <Hero />}
 
-      <SearchFilters params={params} />
+      <section className="space-y-6">
+        <SearchFilters params={params} />
 
-      {data?.error ? (
-        <Empty title="Can't reach the marketplace right now" text="Is the API running on port 4000?" />
-      ) : !data?.items?.length ? (
-        <Empty
-          title="Nothing found"
-          text={filtered ? 'Try fewer filters or another search.' : 'Be the first to list something.'}
-          action={<Link href="/sell" className="btn-primary">Sell an item</Link>}
-        />
-      ) : (
-        <>
-          <p className="text-sm text-slate-500">{data.total} items</p>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-            {data.items.map((l) => (
-              <ListingCard key={l._id} listing={l} />
-            ))}
-          </div>
-          {data.pages > 1 && (
-            <div className="flex items-center justify-center gap-3">
-              {page > 1 && <Link href={pageHref(page - 1)} className="btn-ghost">← Previous</Link>}
-              <span className="text-sm text-slate-500">
-                Page {page} of {data.pages}
-              </span>
-              {page < data.pages && <Link href={pageHref(page + 1)} className="btn-ghost">Next →</Link>}
+        {data?.error ? (
+          <Notice
+            title="The market can't be reached"
+            text="The listings service isn't answering. Check that the API is running on port 4000, then reload."
+          />
+        ) : !data?.items?.length ? (
+          <Notice
+            title={browsing ? 'No items match' : 'No items for sale yet'}
+            text={browsing ? 'Remove a filter or search for something broader.' : 'Put the first item up for sale.'}
+            action={!browsing && <Link href="/sell" className="btn-primary">Sell an item</Link>}
+          />
+        ) : (
+          <>
+            <p className="text-sm text-slate">
+              {params.q ? `${data.total} results for “${params.q}”` : `${data.total} items for sale`}
+            </p>
+            <div className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
+              {data.items.map((l, i) => (
+                <ListingCard key={l._id} listing={l} priority={i < 4} />
+              ))}
             </div>
-          )}
-        </>
-      )}
+            {data.pages > 1 && (
+              <nav className="flex items-center justify-between border-t border-frost pt-6 text-sm" aria-label="Pages">
+                {page > 1 ? <Link href={pageHref(page - 1)} className="btn-ghost">Previous page</Link> : <span />}
+                <span className="text-slate">Page {page} of {data.pages}</span>
+                {page < data.pages ? <Link href={pageHref(page + 1)} className="btn-ghost">Next page</Link> : <span />}
+              </nav>
+            )}
+          </>
+        )}
+      </section>
     </div>
   );
 }
 
-function Empty({ title, text, action }) {
+function Hero() {
   return (
-    <div className="card grid place-items-center gap-2 px-6 py-16 text-center">
-      <p className="text-lg font-semibold">{title}</p>
-      <p className="text-slate-500">{text}</p>
-      {action && <div className="mt-3">{action}</div>}
+    <section className="grid items-center gap-10 pt-2 md:grid-cols-[1.25fr_1fr] md:gap-14">
+      <div className="space-y-6">
+        <h1 className="text-[clamp(2.4rem,6vw,4.25rem)] font-extrabold leading-[0.98]">
+          Second‑hand, without the gamble.
+        </h1>
+        <p className="max-w-md text-lg text-slate">
+          Pay by card. We keep the money safe until the item is in your hands, then the seller gets paid.
+        </p>
+        <SearchBar />
+      </div>
+      <HowTag />
+    </section>
+  );
+}
+
+// The big hanging price tag: the payment flow is a real sequence, so it's numbered
+function HowTag() {
+  const steps = [
+    ['You pay Qup Market', 'Card, Apple Pay or Google Pay.'],
+    ['We hold the money', 'The seller ships or you pick it up.'],
+    ['The seller gets paid', 'When you confirm it arrived as described.'],
+  ];
+  return (
+    <div className="relative mx-auto mt-6 w-full max-w-[19rem] sm:max-w-sm md:mx-0 md:mt-0">
+      <svg aria-hidden className="absolute -top-10 left-10 h-14 w-24 text-ink-soft" viewBox="0 0 96 56" fill="none">
+        <path d="M2 2c20 4 40 30 54 48" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+      </svg>
+      <div className="relative -rotate-3 rounded-r-xl bg-tag px-6 pb-6 pt-8 text-ink sm:px-8 sm:pb-8 sm:pt-10 [clip-path:polygon(28px_0,100%_0,100%_100%,28px_100%,0_50%)]">
+        <span aria-hidden className="absolute left-5 top-1/2 h-4 w-4 -translate-y-1/2 rounded-full bg-snow" />
+        <ol className="ml-6 space-y-5">
+          {steps.map(([title, text], i) => (
+            <li key={title} className="grid grid-cols-[2rem_1fr] gap-x-2">
+              <span className="font-display text-3xl font-extrabold leading-none">{i + 1}</span>
+              <span>
+                <span className="block font-display text-lg font-bold leading-tight">{title}</span>
+                <span className="text-sm text-ink-soft">{text}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  );
+}
+
+function SearchBar({ q, compact }) {
+  return (
+    <form action="/" role="search" className={`flex gap-2 ${compact ? '' : 'max-w-xl'}`}>
+      <label className="relative flex-1">
+        <span className="sr-only">Search for items</span>
+        <svg aria-hidden className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate" viewBox="0 0 20 20" fill="none">
+          <circle cx="9" cy="9" r="6" stroke="currentColor" strokeWidth="1.8" />
+          <path d="m14 14 4 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+        </svg>
+        <input
+          name="q"
+          defaultValue={q}
+          placeholder="Sofa, bike, PlayStation…"
+          className="input h-13 rounded-xl border-ink/15 pl-12 text-base"
+        />
+      </label>
+      <button className="btn-primary h-13 rounded-xl px-6 text-base">Search</button>
+    </form>
+  );
+}
+
+function Notice({ title, text, action }) {
+  return (
+    <div className="rounded-xl border border-dashed border-frost px-6 py-16 text-center">
+      <h2 className="text-xl font-bold">{title}</h2>
+      <p className="mx-auto mt-1 max-w-md text-slate">{text}</p>
+      {action && <div className="mt-5">{action}</div>}
     </div>
   );
 }

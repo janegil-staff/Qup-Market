@@ -57,7 +57,7 @@ export default function SellerStatus({ status, loading }) {
       <div className="card flex flex-wrap items-center justify-between gap-3 border-brand-100 bg-brand-50 p-4">
         <p className="text-sm font-medium text-brand-700">✓ Payouts are set up. You can publish listings.</p>
         <button className="btn-ghost" disabled={busy} onClick={() => go(openPayoutDashboard)}>
-          Payouts & bank account ↗
+          Manage payouts
         </button>
         {error && <p className="w-full text-sm text-red-600">{error}</p>}
       </div>
@@ -65,7 +65,7 @@ export default function SellerStatus({ status, loading }) {
   }
 
   return (
-    <div className="card space-y-3 border-amber-200 bg-amber-50 p-5">
+    <div className="card space-y-3 border-tag bg-tag/15 p-5">
       <div>
         <p className="font-semibold">Set up payouts to start selling</p>
         <p className="mt-1 text-sm text-slate-600">

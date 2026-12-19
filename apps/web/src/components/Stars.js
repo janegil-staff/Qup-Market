@@ -1,19 +1,15 @@
 // apps/web/src/components/Stars.js
 export default function Stars({ value = 0, count, size = 'text-sm' }) {
-  const rounded = Math.round(value * 2) / 2;
+  const full = Math.round(value);
   return (
-    <span className={`inline-flex items-center gap-1 ${size}`} aria-label={`${value} out of 5`}>
-      <span className="tracking-tight text-amber-500">
-        {[1, 2, 3, 4, 5].map((i) => (
-          <span key={i} className={i <= rounded ? '' : i - 0.5 === rounded ? 'opacity-60' : 'text-slate-300'}>
-            ★
-          </span>
-        ))}
+    <span className={`inline-flex items-center gap-1.5 ${size}`}>
+      <span aria-hidden className="tracking-[-0.05em] text-tag-deep">
+        {'★'.repeat(full)}
+        <span className="text-frost">{'★'.repeat(5 - full)}</span>
       </span>
+      <span className="sr-only">{value.toFixed(1)} out of 5</span>
       {count != null && (
-        <span className="text-slate-500">
-          {count > 0 ? `${value.toFixed(1)} (${count})` : 'No reviews yet'}
-        </span>
+        <span className="text-slate">{count > 0 ? `${value.toFixed(1)} from ${count}` : 'No reviews yet'}</span>
       )}
     </span>
   );
