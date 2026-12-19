@@ -24,7 +24,7 @@ export function layout({ heading, paragraphs, button, footnote }) {
 <tr><td style="background:#FFFFFF;border:1px solid #DCE1DE;border-radius:12px;padding:28px">
 <h1 style="margin:0 0 16px;font-size:24px;line-height:30px;color:#13233A">${escape(heading)}</h1>${p}${btn}${foot}
 </td></tr>
-<tr><td style="padding:16px 4px;font-size:12px;color:#5B6675">Qup Market by Qup DA, Oslo. You get this email because you have an account on market.qupda.com.</td></tr>
+<tr><td style="padding:16px 4px;font-size:12px;color:#5B6675">Qup Market by Qup DA, Bergen. You get this email because you have an account on market.qupda.com.</td></tr>
 </table></td></tr></table></body></html>`;
 }
 

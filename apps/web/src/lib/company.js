@@ -1,9 +1,9 @@
 // apps/web/src/lib/company.js
-// Fill these in before going live – they appear on the legal pages.
+// Company details shown on the terms, privacy and buyer protection pages
 export const COMPANY = {
   name: 'Qup DA',
-  orgNumber: '[org. nr. – fill in]',
-  address: '[street address], Oslo, Norway',
-  email: '[support@qupda.com – fill in]',
+  orgNumber: '998 185 599',
+  address: 'Vestlundveien 23A, 5145 Fyllingsdalen, Norway',
+  email: 'jan.egil.staff@qupda.com',
   website: 'https://market.qupda.com',
 };

@@ -119,8 +119,8 @@ export default async function TermsPage() {
 
       <Section title="11. Changes and law">
         <p>
-          We'll tell you about important changes before they take effect. Norwegian law applies. Disputes go to Oslo
-          District Court (Oslo tingrett), unless mandatory law says otherwise.
+          We'll tell you about important changes before they take effect. Norwegian law applies. Disputes go to the
+          court for the district where {COMPANY.name} is registered, unless mandatory law says otherwise.
         </p>
       </Section>
     </LegalPage>

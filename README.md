@@ -168,4 +168,4 @@ See [DEPLOY.md](DEPLOY.md).
 
 ---
 
-© Qup DA, Oslo
+© Qup DA, Bergen
