@@ -41,6 +41,7 @@ export async function api(path, { method = 'GET', body, headers = {} } = {}) {
     const err = new Error(data.error || `Request failed (${res.status})`);
     err.status = res.status;
     err.code = data.code;
+    err.data = data;
     throw err;
   }
   return data;

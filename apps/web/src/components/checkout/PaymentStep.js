@@ -26,6 +26,7 @@ function PayForm({ order, onCancel }) {
   const stripe = useStripe();
   const elements = useElements();
   const [ready, setReady] = useState(false);
+  const [loadError, setLoadError] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const left = useCountdown(order.expiresAt);
@@ -68,7 +69,19 @@ function PayForm({ order, onCancel }) {
       </div>
 
       <div className="min-h-40 rounded-lg border border-frost bg-white p-4">
-        <PaymentElement onReady={() => setReady(true)} options={{ layout: 'tabs' }} />
+        {loadError ? (
+          <div className="space-y-3 text-sm">
+            <p className="font-semibold text-alert">The payment form couldn’t load.</p>
+            <p className="text-slate">{loadError}</p>
+            <button type="button" className="btn-ghost" onClick={() => window.location.reload()}>Try again</button>
+          </div>
+        ) : (
+          <PaymentElement
+            onReady={() => setReady(true)}
+            onLoadError={(e) => setLoadError(e?.error?.message || 'Check your connection and try again.')}
+            options={{ layout: 'tabs' }}
+          />
+        )}
       </div>
 
       {error && <p role="alert" className="rounded-lg bg-alert/10 px-3 py-2.5 text-sm text-alert">{error}</p>}

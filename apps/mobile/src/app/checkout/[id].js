@@ -93,6 +93,10 @@ export default function CheckoutScreen() {
       setSheetReady(true);
       await pay(data.order);
     } catch (err) {
+      if (['ALREADY_PAID', 'PAYMENT_PROCESSING'].includes(err.code) && err.data?.orderId) {
+        router.replace(`/order/${err.data.orderId}`);
+        return;
+      }
       setError(err.message);
     } finally {
       setBusy(false);

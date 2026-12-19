@@ -55,6 +55,11 @@ function Checkout({ listingId, user }) {
       });
       setSession(data);
     } catch (err) {
+      // Already paid (or being paid): go to the order instead
+      if (['ALREADY_PAID', 'PAYMENT_PROCESSING'].includes(err.code) && err.data?.orderId) {
+        router.push(`/orders/${err.data.orderId}`);
+        return;
+      }
       setError(err.message);
     } finally {
       setBusy(false);

@@ -5,7 +5,7 @@ import User from '../models/User.js';
 import { stripe } from '../config/stripe.js';
 import { env } from '../config/env.js';
 import { calcAmounts } from '../utils/money.js';
-import { releaseListing } from '../services/orderService.js';
+import { releaseListing, markOrderPaid } from '../services/orderService.js';
 
 function validAddress(a) {
   return a && a.name && a.line1 && a.postalCode && a.city;
@@ -36,7 +36,7 @@ export async function checkout(req, res, next) {
       return res.status(400).json({ error: 'delivery must be "shipping" or "pickup"' });
     }
 
-    const listing = await Listing.findById(listingId);
+    let listing = await Listing.findById(listingId);
     if (!listing || listing.status === 'removed' || listing.status === 'draft') {
       return res.status(404).json({ error: 'Listing not found' });
     }
@@ -56,11 +56,28 @@ export async function checkout(req, res, next) {
         existing.buyer.toString() === buyer._id.toString()
       ) {
         const pi = await stripe.paymentIntents.retrieve(existing.stripe.paymentIntentId);
-        return res.json({
-          order: publicOrder(existing, 'buyer'),
-          clientSecret: pi.client_secret,
-          reused: true,
-        });
+
+        // Paid already (e.g. the webhook was missed): record it and send the buyer to the order
+        if (pi.status === 'succeeded') {
+          await markOrderPaid(pi);
+          return res.status(409).json({ error: 'You’ve already paid for this item.', code: 'ALREADY_PAID', orderId: existing._id });
+        }
+        if (pi.status === 'processing') {
+          return res.status(409).json({ error: 'Your payment is being processed.', code: 'PAYMENT_PROCESSING', orderId: existing._id });
+        }
+
+        // Still payable: reuse it
+        if (pi.status !== 'canceled') {
+          return res.json({ order: publicOrder(existing, 'buyer'), clientSecret: pi.client_secret, reused: true });
+        }
+
+        // Cancelled payment: close the old checkout and start a fresh one below
+        existing.status = 'canceled';
+        existing.canceledAt = new Date();
+        existing.log('canceled', 'system', 'Payment was cancelled; buyer started a new checkout');
+        await existing.save();
+        await releaseListing(existing);
+        listing = await Listing.findById(listing._id);
       }
     }
     if (listing.status !== 'active') {
