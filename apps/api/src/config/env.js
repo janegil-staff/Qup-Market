@@ -1,7 +1,14 @@
 // apps/api/src/config/env.js
 import 'dotenv/config';
 
-const required = ['MONGODB_URI', 'JWT_SECRET', 'STRIPE_SECRET_KEY'];
+const required = [
+  'MONGODB_URI',
+  'JWT_SECRET',
+  'STRIPE_SECRET_KEY',
+  'CLOUDINARY_CLOUD_NAME',
+  'CLOUDINARY_API_KEY',
+  'CLOUDINARY_API_SECRET',
+];
 for (const key of required) {
   if (!process.env[key]) throw new Error(`Missing env var: ${key}`);
 }
@@ -17,4 +24,10 @@ export const env = {
   clientUrl: process.env.CLIENT_URL || 'http://localhost:3000',
   stripeSecretKey: process.env.STRIPE_SECRET_KEY,
   stripeConnectWebhookSecret: process.env.STRIPE_CONNECT_WEBHOOK_SECRET,
+  cloudinary: {
+    cloudName: process.env.CLOUDINARY_CLOUD_NAME,
+    apiKey: process.env.CLOUDINARY_API_KEY,
+    apiSecret: process.env.CLOUDINARY_API_SECRET,
+    folder: process.env.CLOUDINARY_FOLDER || 'qup-market/listings',
+  },
 };

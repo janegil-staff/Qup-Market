@@ -6,6 +6,8 @@ import { env } from './config/env.js';
 import webhookRoutes from './routes/webhookRoutes.js';
 import authRoutes from './routes/authRoutes.js';
 import connectRoutes from './routes/connectRoutes.js';
+import uploadRoutes from './routes/uploadRoutes.js';
+import listingRoutes from './routes/listingRoutes.js';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
 
 const app = express();
@@ -21,6 +23,8 @@ app.use(express.json({ limit: '1mb' }));
 app.get('/api/health', (_req, res) => res.json({ ok: true, service: 'qup-market-api' }));
 app.use('/api/auth', authRoutes);
 app.use('/api/connect', connectRoutes);
+app.use('/api/uploads', uploadRoutes);
+app.use('/api/listings', listingRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
