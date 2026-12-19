@@ -186,14 +186,34 @@ export async function listOrders(req, res, next) {
   }
 }
 
+// If the webhook hasn't arrived (e.g. `stripe listen` isn't running), ask Stripe directly
+async function syncPaymentFromStripe(order) {
+  if (order.status !== 'pending_payment' || !order.stripe?.paymentIntentId) return false;
+  try {
+    const pi = await stripe.paymentIntents.retrieve(order.stripe.paymentIntentId);
+    if (pi.status !== 'succeeded') return false;
+    await markOrderPaid(pi);
+    return true;
+  } catch (err) {
+    console.warn('Stripe sync failed for order', String(order._id), err.message);
+    return false;
+  }
+}
+
 // GET /api/orders/:id
 export async function getOrder(req, res, next) {
   try {
-    const order = await Order.findById(req.params.id)
+    let order = await Order.findById(req.params.id)
       .populate('buyer', 'name')
       .populate('seller', 'name ratingAvg ratingCount');
     const role = order?.roleOf(req.user);
     if (!order || !role) return res.status(404).json({ error: 'Order not found' });
+
+    if (role === 'buyer' && (await syncPaymentFromStripe(order))) {
+      order = await Order.findById(order._id)
+        .populate('buyer', 'name')
+        .populate('seller', 'name ratingAvg ratingCount');
+    }
 
     // Seller only sees the address once paid
     const out = publicOrder(order, role);
