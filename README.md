@@ -64,6 +64,13 @@ Payments use Stripe Connect's **separate charges and transfers**: the charge lan
 - Blind two-way reviews – neither side sees the other's review until both have written one or the window closes
 - Public seller profiles with rating breakdown
 
+**Accounts and safety**
+- Password reset by email (hashed one-hour tokens; changing the password logs out every device)
+- Emails for every order step and case message, plus a receipt (Resend)
+- Delete my account on web and app – listings removed, user anonymised, order records kept
+- Rate limits on login, sign-up and password reset
+- Report a listing; admins can remove listings or block sellers
+
 **App extras**
 - Push notifications on every order change: *"You sold something – ship it now"*, *"Your item is on its way"*, *"You've been paid"*
 - Camera and photo library upload, pull to refresh, infinite scroll
@@ -72,7 +79,7 @@ Payments use Stripe Connect's **separate charges and transfers**: the charge lan
 
 | | |
 |---|---|
-| **API** | Node.js, Express, MongoDB/Mongoose 9, Stripe Connect, Cloudinary, Expo push |
+| **API** | Node.js, Express, MongoDB/Mongoose 9, Stripe Connect, Cloudinary, Resend, Expo push |
 | **Website** | Next.js 16 (App Router), Tailwind CSS 4, Stripe Payment Element |
 | **App** | Expo SDK 58, Expo Router, `@stripe/stripe-react-native`, expo-notifications |
 | **Hosting** | DigitalOcean App Platform (API), Vercel (web), EAS (app builds) |
@@ -152,6 +159,7 @@ Put the `whsec_…` that `stripe listen` prints into both `STRIPE_WEBHOOK_SECRET
 | Orders | `POST /api/orders/checkout` · `GET /api/orders` · `POST /api/orders/:id/ship` · `POST /api/orders/:id/confirm` · `GET /api/orders/earnings` |
 | Disputes | `POST /api/orders/:id/dispute` · `GET /api/disputes/:id` · `POST /api/disputes/:id/messages` · `POST /api/admin/disputes/:id/resolve` |
 | Reviews | `POST /api/orders/:id/review` · `POST /api/reviews/:id/reply` · `GET /api/users/:id/reviews` |
+| Account | `POST /api/auth/forgot-password` · `POST /api/auth/reset-password` · `DELETE /api/users/me` · `POST /api/listings/:id/report` |
 | Webhooks | `POST /api/webhooks/stripe` · `POST /api/webhooks/stripe-connect` |
 
 ## Deploying

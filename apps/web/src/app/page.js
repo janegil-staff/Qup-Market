@@ -18,6 +18,11 @@ export default async function HomePage({ searchParams }) {
 
   return (
     <div className="space-y-10">
+      {sp?.deleted && (
+        <p role="status" className="rounded-lg bg-mist px-4 py-3 text-sm">
+          Your account has been deleted. Thanks for using Qup Market.
+        </p>
+      )}
       {browsing ? <SearchBar q={params.q} compact /> : <Hero />}
 
       <section className="space-y-6">

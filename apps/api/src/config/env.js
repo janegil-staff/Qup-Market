@@ -64,6 +64,11 @@ export const env = {
     notShippedDays: Number(process.env.NOT_SHIPPED_DAYS ?? 5),
     sellerResponseDays: Number(process.env.SELLER_RESPONSE_DAYS ?? 3),
   },
+  email: {
+    resendApiKey: process.env.RESEND_API_KEY || '',
+    from: process.env.EMAIL_FROM || 'Qup Market <noreply@qupda.com>',
+    replyTo: process.env.EMAIL_REPLY_TO || '',
+  },
   adminEmails: (process.env.ADMIN_EMAILS || '')
     .split(',')
     .map((e) => e.trim().toLowerCase())

@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 import User from '../models/User.js';
 import Listing from '../models/Listing.js';
 import Order from '../models/Order.js';
+import { activeOrderCount, deleteAccount } from '../services/accountService.js';
 
 // GET /api/users/:id  (public profile)
 export async function getPublicProfile(req, res, next) {
@@ -10,8 +11,8 @@ export async function getPublicProfile(req, res, next) {
     if (!mongoose.isValidObjectId(req.params.id)) {
       return res.status(404).json({ error: 'User not found' });
     }
-    const user = await User.findById(req.params.id).select('name ratingAvg ratingCount createdAt');
-    if (!user) return res.status(404).json({ error: 'User not found' });
+    const user = await User.findById(req.params.id).select('name ratingAvg ratingCount createdAt deletedAt blockedAt');
+    if (!user || user.deletedAt || user.blockedAt) return res.status(404).json({ error: 'User not found' });
 
     const [activeListings, soldCount] = await Promise.all([
       Listing.find({ seller: user._id, status: 'active' })
@@ -58,6 +59,27 @@ export async function removePushToken(req, res, next) {
   try {
     const { token } = req.body || {};
     await User.updateOne({ _id: req.user._id }, { $pull: { pushTokens: token } });
+    res.json({ ok: true });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// DELETE /api/users/me  { password }
+export async function deleteMe(req, res, next) {
+  try {
+    const user = await User.findById(req.user._id).select('+password');
+    if (!(await user.checkPassword(String(req.body?.password || '')))) {
+      return res.status(401).json({ error: 'Wrong password' });
+    }
+    const active = await activeOrderCount(user._id);
+    if (active > 0) {
+      return res.status(409).json({
+        error: `You have ${active} order${active === 1 ? '' : 's'} in progress. Finish or cancel ${active === 1 ? 'it' : 'them'} first.`,
+        code: 'ACTIVE_ORDERS',
+      });
+    }
+    await deleteAccount(user);
     res.json({ ok: true });
   } catch (err) {
     next(err);

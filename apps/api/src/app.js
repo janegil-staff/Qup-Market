@@ -15,6 +15,7 @@ import userRoutes from './routes/userRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
 import configRoutes from './routes/configRoutes.js';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
+import { apiLimiter } from './middleware/rateLimits.js';
 
 const app = express();
 
@@ -35,6 +36,7 @@ app.use(
 app.use('/api/webhooks', webhookRoutes);
 
 app.use(express.json({ limit: '1mb' }));
+app.use('/api', apiLimiter);
 
 app.get('/api/health', (_req, res) => res.json({ ok: true, service: 'qup-market-api' }));
 app.use('/api/config', configRoutes);

@@ -6,6 +6,7 @@ import { formatPrice, formatDate, CATEGORY_LABELS, CONDITION_LABELS } from '@/li
 import ImageGallery from '@/components/ImageGallery';
 import PriceTag from '@/components/PriceTag';
 import Stars from '@/components/Stars';
+import ReportListing from '@/components/ReportListing';
 import { buyerFee, DEFAULT_CONFIG } from '@/lib/fees';
 
 export async function generateMetadata({ params }) {
@@ -113,6 +114,7 @@ export default async function ListingPage({ params }) {
           <p className="text-[13px] text-slate">
             Listed {formatDate(l.publishedAt)}, seen {l.views} {l.views === 1 ? 'time' : 'times'}
           </p>
+          <ReportListing listingId={l._id} sellerId={seller._id} />
         </div>
       </div>
     </div>

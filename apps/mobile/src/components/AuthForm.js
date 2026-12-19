@@ -57,6 +57,11 @@ export default function AuthForm({ mode }) {
           textContentType={isLogin ? 'password' : 'newPassword'}
           onSubmitEditing={submit}
         />
+        {isLogin && (
+          <Text style={[type.small, { alignSelf: 'flex-end', textDecorationLine: 'underline' }]} onPress={() => openPage('/forgot-password')}>
+            Forgot password?
+          </Text>
+        )}
         {error ? <Text style={[type.small, { color: colors.alert }]}>{error}</Text> : null}
         {!isLogin && (
           <Text style={type.small}>

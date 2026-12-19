@@ -25,6 +25,14 @@ git push origin main
 4. **Instances: exactly 1** – the background jobs run inside the API.
 5. When it's live, open `https://<your-app>.ondigitalocean.app/api/health` → `{"ok":true}`.
 
+## 3b. Email (Resend)
+
+1. In Resend: **Domains → Add domain → `qupda.com`** and add the DNS records it shows (SPF, DKIM) at your DNS provider.
+2. **API Keys → Create** a key with "Sending access" and put it in DigitalOcean as `RESEND_API_KEY`.
+3. `EMAIL_FROM` = `Qup Market <noreply@qupda.com>` (any address on the verified domain).
+
+Without a key the API prints emails in the logs instead of sending them – handy locally, not in production.
+
 ## 4. Website on Vercel
 
 1. **Add New Project → janegil-staff/qup-market**.
@@ -66,4 +74,5 @@ Apple Pay needs the merchant id `merchant.com.qup.market` registered in your App
 1. Sign up on market.qupda.com, set up payouts (Stripe test onboarding), publish a listing.
 2. Buy it with another account: `4242 4242 4242 4242`.
 3. Ship it, confirm it, leave reviews. Check the seller's connected account in Stripe.
-4. Open `/admin/disputes` with an email from `ADMIN_EMAILS`.
+4. Open `/admin/disputes` and `/admin/reports` with an email from `ADMIN_EMAILS`.
+5. Try "Forgot password?" and check that the email arrives.

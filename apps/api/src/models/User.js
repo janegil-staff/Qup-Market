@@ -22,6 +22,14 @@ const userSchema = new mongoose.Schema(
     ratingAvg: { type: Number, default: 0 },
     ratingCount: { type: Number, default: 0 },
     pushTokens: { type: [String], default: [], select: false },
+    // Password reset: we store only a hash of the token
+    passwordResetHash: { type: String, select: false },
+    passwordResetExpires: { type: Date, select: false },
+    // Tokens issued before this time are rejected (set when the password changes)
+    passwordChangedAt: Date,
+    blockedAt: Date,
+    blockedReason: { type: String, maxlength: 300 },
+    deletedAt: Date,
   },
   { timestamps: true }
 );
@@ -30,6 +38,7 @@ const userSchema = new mongoose.Schema(
 userSchema.pre('save', async function hashPassword() {
   if (!this.isModified('password')) return;
   this.password = await bcrypt.hash(this.password, 12);
+  if (!this.isNew) this.passwordChangedAt = new Date(Date.now() - 1000);
 });
 
 userSchema.methods.checkPassword = function checkPassword(plain) {

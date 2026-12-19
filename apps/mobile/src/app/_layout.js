@@ -53,6 +53,8 @@ export default function RootLayout() {
         <Stack.Screen name="user/[id]" options={{ title: '' }} />
         <Stack.Screen name="my-listings" options={{ title: "My listings" }} />
         <Stack.Screen name="edit/[id]" options={{ title: "Edit listing" }} />
+        <Stack.Screen name="delete-account" options={{ title: "Delete account" }} />
+        <Stack.Screen name="report-listing/[id]" options={{ title: "Report listing", presentation: "modal" }} />
         <Stack.Screen name="checkout/[id]" options={{ title: "Checkout" }} />
         <Stack.Screen name="checkout/done" options={{ title: "", headerBackVisible: false, gestureEnabled: false }} />
         <Stack.Screen name="order/[id]" options={{ title: "Order" }} />

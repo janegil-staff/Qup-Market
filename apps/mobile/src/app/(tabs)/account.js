@@ -51,6 +51,10 @@ export default function AccountScreen() {
         <Row label="Privacy policy" onPress={() => openPage('/privacy')} />
       </View>
 
+      <View style={[styles.list, { marginTop: 24 }]}>
+        <Row label="Delete account" onPress={() => router.push('/delete-account')} />
+      </View>
+
       <Button title="Log out" variant="ghost" onPress={logout} style={{ marginTop: 24 }} />
     </ScrollView>
   );

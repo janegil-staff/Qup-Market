@@ -13,6 +13,8 @@ import {
   unpublishListing,
   deleteListing,
 } from '../controllers/listingController.js';
+import { reportListing } from '../controllers/reportController.js';
+import { reportLimiter } from '../middleware/rateLimits.js';
 
 const router = Router();
 
@@ -26,5 +28,6 @@ router.patch('/:id', requireAuth, updateListing);
 router.post('/:id/publish', requireAuth, publishListing);
 router.post('/:id/unpublish', requireAuth, unpublishListing);
 router.delete('/:id', requireAuth, deleteListing);
+router.post('/:id/report', requireAuth, reportLimiter, reportListing);
 
 export default router;

@@ -49,7 +49,16 @@ export default function AuthForm({ mode }) {
         <Field label="Email">
           <input className="input" type="email" autoComplete="email" value={form.email} onChange={set('email')} required />
         </Field>
-        <Field label="Password" hint={isLogin ? null : 'At least 8 characters'}>
+        <Field
+          label="Password"
+          hint={
+            isLogin ? (
+              <Link href="/forgot-password" className="underline underline-offset-4 hover:text-ink">Forgot password?</Link>
+            ) : (
+              'At least 8 characters'
+            )
+          }
+        >
           <input
             className="input"
             type="password"

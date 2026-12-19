@@ -33,6 +33,8 @@ services:
       - { key: CLOUDINARY_API_SECRET, type: SECRET, value: "CHANGE_ME" }
       - { key: CLOUDINARY_FOLDER, value: qup-market/listings }
       - { key: ADMIN_EMAILS, value: "CHANGE_ME" }
+      - { key: RESEND_API_KEY, type: SECRET, value: "CHANGE_ME" }
+      - { key: EMAIL_FROM, value: "Qup Market <noreply@qupda.com>" }
       - { key: BUYER_FEE_PERCENT, value: "5" }
       - { key: BUYER_FEE_FIXED_ORE, value: "1500" }
       - { key: SELLER_FEE_PERCENT, value: "0" }

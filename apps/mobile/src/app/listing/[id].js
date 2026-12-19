@@ -121,6 +121,11 @@ export default function ListingScreen() {
           <Text style={type.small}>
             Listed {formatDate(l.publishedAt)}, seen {l.views} {l.views === 1 ? 'time' : 'times'}
           </Text>
+          {!data.isOwner && (
+            <Text style={[type.small, { textDecorationLine: 'underline' }]} onPress={() => report(l._id, user)}>
+              Report this listing
+            </Text>
+          )}
         </View>
       </ScrollView>
 
@@ -145,6 +150,10 @@ export default function ListingScreen() {
       </View>
     </View>
   );
+}
+
+function report(listingId, user) {
+  router.push(user ? `/report-listing/${listingId}` : '/login');
 }
 
 function Fact({ label, value }) {
