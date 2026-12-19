@@ -4,6 +4,7 @@ import Report, { REPORT_REASONS } from '../models/Report.js';
 import User from '../models/User.js';
 import { hideListings } from '../services/accountService.js';
 import { deleteImages } from '../config/cloudinary.js';
+import { isAdmin, isStaff } from '../middleware/requireAdmin.js';
 
 // POST /api/listings/:id/report  { reason, text? }
 export async function reportListing(req, res, next) {
@@ -71,6 +72,7 @@ export async function resolveReport(req, res, next) {
       }
       outcome = 'listing_removed';
     } else if (action === 'block_seller') {
+      await checkCanBlock(req.user, report.seller);
       await blockUserById(report.seller, note || `Report ${report._id}`);
       outcome = 'seller_blocked';
     } else {
@@ -88,6 +90,23 @@ export async function resolveReport(req, res, next) {
   }
 }
 
+// Moderators can't block staff, nobody can block themselves
+async function checkCanBlock(actor, userId) {
+  if (actor._id.toString() === userId.toString()) {
+    const err = new Error("You can't block yourself");
+    err.status = 400;
+    err.expose = true;
+    throw err;
+  }
+  const target = await User.findById(userId);
+  if (target && isStaff(target) && !isAdmin(actor)) {
+    const err = new Error('Only admins can block admins and moderators');
+    err.status = 403;
+    err.expose = true;
+    throw err;
+  }
+}
+
 async function blockUserById(userId, reason) {
   await User.updateOne({ _id: userId }, { $set: { blockedAt: new Date(), blockedReason: String(reason).slice(0, 300), pushTokens: [] } });
   await hideListings(userId, 'hide');
@@ -96,6 +115,7 @@ async function blockUserById(userId, reason) {
 // POST /api/admin/users/:id/block  { reason }
 export async function blockUser(req, res, next) {
   try {
+    await checkCanBlock(req.user, req.params.id);
     await blockUserById(req.params.id, req.body?.reason || 'Blocked by admin');
     res.json({ ok: true });
   } catch (err) {

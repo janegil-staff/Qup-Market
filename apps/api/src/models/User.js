@@ -27,6 +27,8 @@ const userSchema = new mongoose.Schema(
     passwordResetExpires: { type: Date, select: false },
     // Tokens issued before this time are rejected (set when the password changes)
     passwordChangedAt: Date,
+    // user = normal account, moderator = admin dashboard without role changes, admin = everything
+    role: { type: String, enum: ['user', 'moderator', 'admin'], default: 'user', index: true },
     blockedAt: Date,
     blockedReason: { type: String, maxlength: 300 },
     deletedAt: Date,

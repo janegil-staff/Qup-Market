@@ -4,6 +4,12 @@ import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';
 import User from '../models/User.js';
 import { layout, sendEmail } from '../services/email.js';
+import { isAdmin, isStaff, roleOf } from '../middleware/requireAdmin.js';
+
+// The user as the website and app see it (role flags drive the admin menu)
+function publicUser(user) {
+  return { ...user.toJSON(), role: roleOf(user), isAdmin: isAdmin(user), isStaff: isStaff(user) };
+}
 
 const RESET_MINUTES = 60;
 const hashToken = (t) => crypto.createHash('sha256').update(t).digest('hex');
@@ -22,7 +28,7 @@ export async function register(req, res, next) {
       return res.status(400).json({ error: 'Password must be at least 8 characters' });
     }
     const user = await User.create({ name, email, password, country });
-    res.status(201).json({ token: signToken(user), user });
+    res.status(201).json({ token: signToken(user), user: publicUser(user) });
   } catch (err) {
     next(err);
   }
@@ -38,14 +44,14 @@ export async function login(req, res, next) {
     if (user.blockedAt) {
       return res.status(403).json({ error: 'This account has been blocked. Contact support.', code: 'ACCOUNT_BLOCKED' });
     }
-    res.json({ token: signToken(user), user });
+    res.json({ token: signToken(user), user: publicUser(user) });
   } catch (err) {
     next(err);
   }
 }
 
 export async function me(req, res) {
-  res.json({ user: req.user });
+  res.json({ user: publicUser(req.user) });
 }
 
 // POST /api/auth/forgot-password  { email }
@@ -107,7 +113,7 @@ export async function resetPassword(req, res, next) {
     user.passwordResetExpires = undefined;
     await user.save();
 
-    res.json({ token: signToken(user), user });
+    res.json({ token: signToken(user), user: publicUser(user) });
   } catch (err) {
     next(err);
   }

@@ -2,7 +2,7 @@
 import Order from '../models/Order.js';
 import Dispute, { DISPUTE_REASONS } from '../models/Dispute.js';
 import { env } from '../config/env.js';
-import { isAdmin } from '../middleware/requireAdmin.js';
+import { isStaff } from '../middleware/requireAdmin.js';
 import {
   openDispute,
   resolveDispute,
@@ -18,7 +18,7 @@ function cleanImages(images) {
 }
 
 function roleIn(dispute, user) {
-  if (isAdmin(user)) return 'admin';
+  if (isStaff(user)) return 'admin';
   const id = user._id.toString();
   if (dispute.buyer.toString() === id || dispute.buyer._id?.toString() === id) return 'buyer';
   if (dispute.seller.toString() === id || dispute.seller._id?.toString() === id) return 'seller';
@@ -165,6 +165,18 @@ export async function sellerCancel(req, res, next) {
     }
     const updated = await sellerCancelPaidOrder(order, req.body?.note);
     res.json({ order: updated });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// GET /api/orders/:id/dispute  (buyer or seller of the order)
+export async function getOrderDispute(req, res, next) {
+  try {
+    const order = await Order.findById(req.params.id);
+    if (!order || !order.roleOf(req.user)) return res.status(404).json({ error: 'Order not found' });
+    const dispute = await Dispute.findOne({ order: order._id }).select('_id status reason resolution');
+    res.json({ dispute });
   } catch (err) {
     next(err);
   }

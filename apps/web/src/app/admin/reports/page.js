@@ -6,7 +6,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { useRequireAuth } from '@/lib/useRequireAuth';
 import { api } from '@/lib/api';
 import { formatDate, formatPrice } from '@/lib/format';
-import AdminNav from '@/components/admin/AdminNav';
 
 const REASONS = {
   prohibited: 'Not allowed',
@@ -42,7 +41,6 @@ export default function AdminReportsPage() {
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-3">
-          <AdminNav active="reports" />
           <h1 className="text-4xl font-extrabold">Reported listings</h1>
         </div>
         <nav className="flex gap-6 border-b border-frost text-sm">

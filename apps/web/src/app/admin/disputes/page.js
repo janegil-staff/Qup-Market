@@ -6,7 +6,6 @@ import { useRequireAuth } from '@/lib/useRequireAuth';
 import { api } from '@/lib/api';
 import { formatDate, formatPrice } from '@/lib/format';
 import { DISPUTE_REASONS, RESOLUTION_TEXT } from '@/lib/orders';
-import AdminNav from '@/components/admin/AdminNav';
 
 // Only works for emails listed in the API's ADMIN_EMAILS
 export default function AdminDisputesPage() {
@@ -33,7 +32,6 @@ export default function AdminDisputesPage() {
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="space-y-3">
-          <AdminNav active="disputes" />
           <h1 className="text-4xl font-extrabold">Dispute desk</h1>
         </div>
         <nav className="flex gap-6 border-b border-frost text-sm">

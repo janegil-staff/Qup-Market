@@ -61,6 +61,7 @@ export default function Header() {
                   <MenuLink href="/sell/listings">My listings</MenuLink>
                   <MenuLink href={`/users/${user.id || user._id}`}>My public profile</MenuLink>
                   <MenuLink href="/settings">Settings</MenuLink>
+                  {user.isStaff && <MenuLink href="/admin">Admin</MenuLink>}
                   <button
                     role="menuitem"
                     onClick={logout}
