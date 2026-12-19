@@ -1,0 +1,28 @@
+// apps/api/src/app.js
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import { env } from './config/env.js';
+import webhookRoutes from './routes/webhookRoutes.js';
+import authRoutes from './routes/authRoutes.js';
+import connectRoutes from './routes/connectRoutes.js';
+import { notFound, errorHandler } from './middleware/errorHandler.js';
+
+const app = express();
+
+app.use(helmet());
+app.use(cors({ origin: [env.clientUrl], credentials: true }));
+
+// Webhooks BEFORE express.json() so they keep the raw body
+app.use('/api/webhooks', webhookRoutes);
+
+app.use(express.json({ limit: '1mb' }));
+
+app.get('/api/health', (_req, res) => res.json({ ok: true, service: 'qup-market-api' }));
+app.use('/api/auth', authRoutes);
+app.use('/api/connect', connectRoutes);
+
+app.use(notFound);
+app.use(errorHandler);
+
+export default app;

@@ -1,0 +1,51 @@
+// apps/api/src/models/User.js
+import mongoose from 'mongoose';
+import bcrypt from 'bcryptjs';
+
+const stripeSchema = new mongoose.Schema(
+  {
+    accountId: { type: String, index: true },
+    detailsSubmitted: { type: Boolean, default: false },
+    chargesEnabled: { type: Boolean, default: false },
+    payoutsEnabled: { type: Boolean, default: false },
+  },
+  { _id: false }
+);
+
+const userSchema = new mongoose.Schema(
+  {
+    name: { type: String, required: true, trim: true, maxlength: 80 },
+    email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    password: { type: String, required: true, minlength: 8, select: false },
+    country: { type: String, default: 'NO', uppercase: true, minlength: 2, maxlength: 2 },
+    stripe: { type: stripeSchema, default: () => ({}) },
+    ratingAvg: { type: Number, default: 0 },
+    ratingCount: { type: Number, default: 0 },
+  },
+  { timestamps: true }
+);
+
+userSchema.pre('save', async function hashPassword(next) {
+  if (!this.isModified('password')) return next();
+  this.password = await bcrypt.hash(this.password, 12);
+  next();
+});
+
+userSchema.methods.checkPassword = function checkPassword(plain) {
+  return bcrypt.compare(plain, this.password);
+};
+
+userSchema.virtual('canSell').get(function canSell() {
+  return Boolean(this.stripe?.accountId && this.stripe.detailsSubmitted && this.stripe.payoutsEnabled);
+});
+
+userSchema.set('toJSON', {
+  virtuals: true,
+  transform: (_doc, ret) => {
+    delete ret.password;
+    delete ret.__v;
+    return ret;
+  },
+});
+
+export default mongoose.model('User', userSchema);

@@ -1,0 +1,8 @@
+{
+  "name": "qup-market",
+  "private": true,
+  "workspaces": ["apps/*"],
+  "scripts": {
+    "dev:api": "npm run dev --workspace apps/api"
+  }
+}
