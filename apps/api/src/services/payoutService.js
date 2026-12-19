@@ -22,7 +22,7 @@ export async function releaseFunds(orderId, by) {
   const order = await Order.findOneAndUpdate(
     { _id: orderId, status: 'shipped', 'release.nextAttemptAt': { $not: { $gt: new Date() } } },
     { $set: { 'release.nextAttemptAt': new Date(Date.now() + 2 * 60 * 1000) } },
-    { new: true }
+    { returnDocument: 'after' }
   );
   if (!order) {
     const current = await Order.findById(orderId);

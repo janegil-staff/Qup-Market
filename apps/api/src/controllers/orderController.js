@@ -100,7 +100,7 @@ export async function checkout(req, res, next) {
     const reserved = await Listing.findOneAndUpdate(
       { _id: listing._id, status: 'active' },
       { $set: { status: 'reserved', reservedOrder: order._id } },
-      { new: true }
+      { returnDocument: 'after' }
     );
     if (!reserved) {
       return res.status(409).json({ error: 'Someone else just started buying this item' });
