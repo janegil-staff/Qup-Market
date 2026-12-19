@@ -33,6 +33,13 @@
           "photosPermission": "Qup Market uses your photos so you can add them to items you sell.",
           "cameraPermission": "Qup Market uses the camera so you can photograph items you sell."
         }
+      ],
+      [
+        "@stripe/stripe-react-native",
+        {
+          "merchantIdentifier": "merchant.com.qup.market",
+          "enableGooglePay": true
+        }
       ]
     ],
     "experiments": {

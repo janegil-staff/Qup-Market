@@ -10,7 +10,9 @@ import {
   InstrumentSans_500Medium,
   InstrumentSans_600SemiBold,
 } from '@expo-google-fonts/instrument-sans';
+import { StripeProvider } from '@stripe/stripe-react-native';
 import { AuthProvider } from '@/context/AuthContext';
+import { MERCHANT_ID, STRIPE_PUBLISHABLE_KEY } from '@/lib/stripe';
 import { colors, fonts } from '@/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -31,6 +33,7 @@ export default function RootLayout() {
   if (!loaded) return null;
 
   return (
+    <StripeProvider publishableKey={STRIPE_PUBLISHABLE_KEY} merchantIdentifier={MERCHANT_ID} urlScheme="qupmarket">
     <AuthProvider>
       <StatusBar style="dark" />
       <Stack
@@ -48,9 +51,12 @@ export default function RootLayout() {
         <Stack.Screen name="user/[id]" options={{ title: '' }} />
         <Stack.Screen name="my-listings" options={{ title: "My listings" }} />
         <Stack.Screen name="edit/[id]" options={{ title: "Edit listing" }} />
+        <Stack.Screen name="checkout/[id]" options={{ title: "Checkout" }} />
+        <Stack.Screen name="checkout/done" options={{ title: "", headerBackVisible: false, gestureEnabled: false }} />
         <Stack.Screen name="login" options={{ presentation: 'modal', title: 'Log in' }} />
         <Stack.Screen name="register" options={{ presentation: 'modal', title: 'Create an account' }} />
       </Stack>
     </AuthProvider>
+    </StripeProvider>
   );
 }
