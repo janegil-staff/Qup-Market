@@ -46,6 +46,8 @@ export default function RootLayout() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="listing/[id]" options={{ title: '', headerTransparent: true }} />
         <Stack.Screen name="user/[id]" options={{ title: '' }} />
+        <Stack.Screen name="my-listings" options={{ title: "My listings" }} />
+        <Stack.Screen name="edit/[id]" options={{ title: "Edit listing" }} />
         <Stack.Screen name="login" options={{ presentation: 'modal', title: 'Log in' }} />
         <Stack.Screen name="register" options={{ presentation: 'modal', title: 'Create an account' }} />
       </Stack>

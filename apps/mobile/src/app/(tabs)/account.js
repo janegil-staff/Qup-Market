@@ -40,6 +40,7 @@ export default function AccountScreen() {
       </View>
 
       <View style={styles.list}>
+        <Row label="My listings" onPress={() => router.push("/my-listings")} />
         <Row label="My public profile" onPress={() => router.push(`/user/${id}`)} />
       </View>
 
