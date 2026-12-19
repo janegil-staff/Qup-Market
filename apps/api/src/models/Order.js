@@ -5,7 +5,7 @@ export const ORDER_STATUSES = [
   'pending_payment', // listing reserved, buyer is paying
   'paid', // money held by the platform, seller must ship / hand over
   'shipped', // seller shipped (or handed over for pickup)
-  'completed', // buyer confirmed or auto-release (step 4) – money sent to seller
+  'completed', // buyer confirmed or auto-release – money sent to seller
   'disputed', // buyer opened a dispute (step 5)
   'refunded', // money returned to buyer (step 5)
   'canceled', // canceled before payment
@@ -76,10 +76,18 @@ const orderSchema = new mongoose.Schema(
       url: { type: String, trim: true, maxlength: 500 },
     },
 
+    // Payout to seller
+    release: {
+      by: { type: String, enum: ['buyer', 'system', 'admin'] },
+      attempts: { type: Number, default: 0 },
+      lastError: String,
+      nextAttemptAt: Date,
+    },
+
     expiresAt: Date, // end of payment window
     paidAt: Date,
     shippedAt: Date,
-    autoReleaseAt: { type: Date, index: true }, // used in step 4
+    autoReleaseAt: { type: Date, index: true },
     completedAt: Date,
     canceledAt: Date,
 
@@ -89,16 +97,21 @@ const orderSchema = new mongoose.Schema(
 );
 
 orderSchema.index({ status: 1, expiresAt: 1 });
+orderSchema.index({ status: 1, autoReleaseAt: 1 });
 
 orderSchema.methods.log = function log(type, by, note) {
   this.events.push({ type, by, note });
 };
 
+function idOf(ref) {
+  return (ref?._id ?? ref)?.toString();
+}
+
 orderSchema.methods.roleOf = function roleOf(user) {
   if (!user) return null;
   const id = user._id.toString();
-  if (this.buyer._id ? this.buyer._id.toString() === id : this.buyer.toString() === id) return 'buyer';
-  if (this.seller._id ? this.seller._id.toString() === id : this.seller.toString() === id) return 'seller';
+  if (idOf(this.buyer) === id) return 'buyer';
+  if (idOf(this.seller) === id) return 'seller';
   return null;
 };
 
