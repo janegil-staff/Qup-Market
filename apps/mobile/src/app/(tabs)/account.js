@@ -6,6 +6,7 @@ import { useAuth } from '@/context/AuthContext';
 import { colors, fonts, type } from '@/theme';
 import Button from '@/components/Button';
 import Icon from '@/components/Icon';
+import { openPage } from '@/lib/links';
 
 export default function AccountScreen() {
   const insets = useSafeAreaInsets();
@@ -42,6 +43,12 @@ export default function AccountScreen() {
       <View style={styles.list}>
         <Row label="My listings" onPress={() => router.push("/my-listings")} />
         <Row label="My public profile" onPress={() => router.push(`/user/${id}`)} />
+      </View>
+
+      <View style={[styles.list, { marginTop: 24 }]}>
+        <Row label="Buyer protection" onPress={() => openPage('/buyer-protection')} />
+        <Row label="Terms of use" onPress={() => openPage('/terms')} />
+        <Row label="Privacy policy" onPress={() => openPage('/privacy')} />
       </View>
 
       <Button title="Log out" variant="ghost" onPress={logout} style={{ marginTop: 24 }} />

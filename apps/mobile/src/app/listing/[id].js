@@ -13,6 +13,8 @@ import Stars from '@/components/Stars';
 import Button from '@/components/Button';
 import Icon from '@/components/Icon';
 import Notice from '@/components/Notice';
+import { buyerFee, useConfig } from '@/lib/fees';
+import { openPage } from '@/lib/links';
 
 export default function ListingScreen() {
   const { id } = useLocalSearchParams();
@@ -22,6 +24,7 @@ export default function ListingScreen() {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [photo, setPhoto] = useState(0);
+  const config = useConfig();
 
   useEffect(() => {
     api(`/api/listings/${id}`).then(setData).catch((err) => setError(err.message));
@@ -79,6 +82,13 @@ export default function ListingScreen() {
           <Text style={type.small}>{CATEGORY_LABELS[l.category]}</Text>
           <Text style={type.h1}>{l.title}</Text>
           <PriceTag ore={l.priceOre} size="lg" style={{ marginTop: 6, marginLeft: -4 }} />
+          <Text style={type.small}>
+            {formatPrice(l.priceOre + buyerFee(l.priceOre, config))} with{' '}
+            <Text style={{ textDecorationLine: 'underline' }} onPress={() => openPage('/buyer-protection')}>
+              buyer protection
+            </Text>
+            , plus shipping
+          </Text>
 
           <View style={styles.facts}>
             <Fact label="Condition" value={CONDITION_LABELS[l.condition]} />

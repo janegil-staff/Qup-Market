@@ -33,7 +33,9 @@ services:
       - { key: CLOUDINARY_API_SECRET, type: SECRET, value: "CHANGE_ME" }
       - { key: CLOUDINARY_FOLDER, value: qup-market/listings }
       - { key: ADMIN_EMAILS, value: "CHANGE_ME" }
-      - { key: PLATFORM_FEE_PERCENT, value: "5" }
+      - { key: BUYER_FEE_PERCENT, value: "5" }
+      - { key: BUYER_FEE_FIXED_ORE, value: "1500" }
+      - { key: SELLER_FEE_PERCENT, value: "0" }
       - { key: PAYMENT_WINDOW_MINUTES, value: "30" }
       - { key: AUTO_RELEASE_DAYS, value: "7" }
       - { key: NOT_SHIPPED_DAYS, value: "5" }

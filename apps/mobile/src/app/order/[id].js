@@ -66,11 +66,15 @@ export default function OrderScreen() {
         <Text style={type.h2}>Money</Text>
         <Line label="Item" value={formatPrice(a.itemOre)} />
         <Line label={order.delivery === 'pickup' ? 'Pickup' : 'Shipping'} value={a.shippingOre ? formatPrice(a.shippingOre) : 'Free'} />
-        <Line label={role === 'seller' ? 'Buyer paid' : 'You paid'} value={formatPrice(a.totalOre)} strong />
-        {role === 'seller' && (
+        {role === 'seller' ? (
           <>
-            <Line label="Qup Market fee" value={`− ${formatPrice(a.platformFeeOre)}`} />
+            {a.sellerFeeOre > 0 && <Line label="Qup Market fee" value={`− ${formatPrice(a.sellerFeeOre)}`} />}
             <Line label="You get" value={formatPrice(a.sellerPayoutOre)} strong />
+          </>
+        ) : (
+          <>
+            {a.buyerFeeOre > 0 && <Line label="Buyer protection" value={formatPrice(a.buyerFeeOre)} />}
+            <Line label="You paid" value={formatPrice(a.totalOre)} strong />
           </>
         )}
       </View>

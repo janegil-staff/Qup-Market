@@ -6,7 +6,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PaymentSheetError, useStripe } from '@stripe/stripe-react-native';
 import { api } from '@/lib/api';
 import { formatPrice } from '@/lib/format';
-import { RETURN_URL, sheetAppearance } from '@/lib/stripe';
+import { RETURN_URL, STRIPE_PUBLISHABLE_KEY, sheetAppearance } from '@/lib/stripe';
+import { buyerFee, useConfig } from '@/lib/fees';
 import { useCountdown } from '@/lib/useCountdown';
 import { useAuth } from '@/context/AuthContext';
 import { colors, fonts, type } from '@/theme';
@@ -21,6 +22,7 @@ export default function CheckoutScreen() {
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const { initPaymentSheet, presentPaymentSheet } = useStripe();
+  const config = useConfig();
 
   const [listing, setListing] = useState(null);
   const [loadError, setLoadError] = useState('');
@@ -81,7 +83,7 @@ export default function CheckoutScreen() {
         returnURL: RETURN_URL,
         appearance: sheetAppearance,
         applePay: { merchantCountryCode: 'NO' },
-        googlePay: { merchantCountryCode: 'NO', currencyCode: 'NOK', testEnv: true },
+        googlePay: { merchantCountryCode: 'NO', currencyCode: 'NOK', testEnv: !STRIPE_PUBLISHABLE_KEY.startsWith('pk_live_') },
         defaultBillingDetails: { name: address.name || user?.name, email: user?.email, address: { country: 'NO' } },
         allowsDelayedPaymentMethods: false,
       });
@@ -129,7 +131,7 @@ export default function CheckoutScreen() {
   if (!listing) return <ActivityIndicator color={colors.ink} style={{ marginTop: 40 }} />;
 
   const shippingOre = delivery === 'shipping' ? listing.shipping?.priceOre || 0 : 0;
-  const total = listing.priceOre + shippingOre;
+  const total = listing.priceOre + shippingOre + buyerFee(listing.priceOre, config);
   const expired = order && countdown.ms === 0;
 
   return (

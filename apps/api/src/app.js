@@ -13,6 +13,7 @@ import disputeRoutes from './routes/disputeRoutes.js';
 import reviewRoutes from './routes/reviewRoutes.js';
 import userRoutes from './routes/userRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
+import configRoutes from './routes/configRoutes.js';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
 
 const app = express();
@@ -36,6 +37,7 @@ app.use('/api/webhooks', webhookRoutes);
 app.use(express.json({ limit: '1mb' }));
 
 app.get('/api/health', (_req, res) => res.json({ ok: true, service: 'qup-market-api' }));
+app.use('/api/config', configRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/connect', connectRoutes);
 app.use('/api/uploads', uploadRoutes);

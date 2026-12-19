@@ -38,6 +38,8 @@ export const RESOLUTION_TEXT = {
   refund_partial: 'The buyer got part of the money back. The seller was paid the rest.',
   release_to_seller: 'The seller was paid.',
   withdrawn: 'The buyer withdrew the report.',
+  chargeback_won: 'The bank decided in the seller’s favour.',
+  chargeback_lost: 'The bank refunded the buyer.',
 };
 
 export const CARRIERS = { posten: 'Posten / Bring', postnord: 'PostNord', helthjem: 'Helthjem', dhl: 'DHL', other: 'Other' };

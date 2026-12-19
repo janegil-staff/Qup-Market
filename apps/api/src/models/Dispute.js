@@ -9,7 +9,14 @@ export const DISPUTE_REASONS = [
   'other',
 ];
 
-export const RESOLUTIONS = ['refund_full', 'refund_partial', 'release_to_seller', 'withdrawn'];
+export const RESOLUTIONS = [
+  'refund_full',
+  'refund_partial',
+  'release_to_seller',
+  'withdrawn',
+  'chargeback_won',
+  'chargeback_lost',
+];
 
 const imageSchema = new mongoose.Schema(
   { url: { type: String, required: true }, publicId: String },

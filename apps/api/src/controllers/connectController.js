@@ -2,6 +2,7 @@
 import { stripe } from '../config/stripe.js';
 import { env } from '../config/env.js';
 import User from '../models/User.js';
+import { handleOnce } from '../services/stripeEvents.js';
 
 // Copy Stripe's account flags onto our user
 export function applyAccountStatus(user, account) {
@@ -96,16 +97,22 @@ export async function connectWebhook(req, res) {
     return res.status(400).send(`Webhook Error: ${err.message}`);
   }
 
+  if ((env.stripeMode === 'live') !== event.livemode) {
+    return res.json({ received: true, ignored: 'mode mismatch' });
+  }
+
   try {
-    if (event.type === 'account.updated') {
-      const account = event.data.object;
-      const user = await User.findOne({ 'stripe.accountId': account.id });
-      if (user) {
-        applyAccountStatus(user, account);
-        await user.save();
+    const handled = await handleOnce(event, async () => {
+      if (event.type === 'account.updated') {
+        const account = event.data.object;
+        const user = await User.findOne({ 'stripe.accountId': account.id });
+        if (user) {
+          applyAccountStatus(user, account);
+          await user.save();
+        }
       }
-    }
-    res.json({ received: true });
+    });
+    res.json({ received: true, duplicate: !handled });
   } catch (err) {
     console.error('Webhook handler error:', err);
     res.status(500).json({ error: 'Handler failed' });

@@ -1,5 +1,5 @@
 // apps/api/src/controllers/adminDisputeController.js
-import Dispute, { RESOLUTIONS } from '../models/Dispute.js';
+import Dispute from '../models/Dispute.js';
 import { resolveDispute } from '../services/disputeService.js';
 
 // GET /api/admin/disputes?status=open|resolved
@@ -23,7 +23,7 @@ export async function listDisputes(req, res, next) {
 export async function adminResolve(req, res, next) {
   try {
     const { resolution, refundOre, note } = req.body;
-    if (!RESOLUTIONS.includes(resolution) || resolution === 'withdrawn') {
+    if (!['refund_full', 'refund_partial', 'release_to_seller'].includes(resolution)) {
       return res.status(400).json({ error: 'Invalid resolution' });
     }
     if (!note || String(note).trim().length < 5) {

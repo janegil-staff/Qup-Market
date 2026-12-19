@@ -174,7 +174,7 @@ export async function sellerCancelPaidOrder(order, note) {
   return order;
 }
 
-// Stripe chargeback (buyer disputed with their bank): freeze the order
+// Stripe chargeback (buyer disputed the card payment with their bank)
 export async function handleChargeback(stripeDispute) {
   const order = await Order.findOne({
     $or: [
@@ -184,19 +184,117 @@ export async function handleChargeback(stripeDispute) {
   });
   if (!order) return null;
 
+  order.stripe.chargebackId = stripeDispute.id;
   order.log('chargeback_opened', 'stripe', `${stripeDispute.reason} (${stripeDispute.id})`);
+
+  // Not paid out yet: freeze the order and open a case
   if (['paid', 'shipped'].includes(order.status)) {
     const existing = await Dispute.findOne({ order: order._id });
     if (!existing) {
       return openDispute({
         order,
         reason: 'other',
-        text: `Buyer opened a chargeback with their bank: ${stripeDispute.reason}. Stripe dispute ${stripeDispute.id}.`,
+        text: `The buyer disputed the card payment with their bank (${stripeDispute.reason}). The money is on hold until the bank decides.`,
         source: 'chargeback',
         days: 0,
       });
     }
   }
+
+  // Already paid out: take the seller's share back while the bank decides.
+  // Qup Market is liable for chargebacks, so this protects the platform's balance.
+  if (order.status === 'completed' && order.stripe.transferId && !order.stripe.reversalId) {
+    const amount = order.amounts.sellerPayoutOre;
+    try {
+      const reversal = await stripe.transfers.createReversal(
+        order.stripe.transferId,
+        { amount, description: `Chargeback ${stripeDispute.id}`, metadata: { orderId: order._id.toString() } },
+        { idempotencyKey: `chargeback-reversal-${stripeDispute.id}` }
+      );
+      order.stripe.reversalId = reversal.id;
+      order.stripe.reversedOre = amount;
+      order.log('transfer_reversed', 'system', `Seller payout taken back while the card dispute is open (${reversal.id})`);
+    } catch (err) {
+      order.log('transfer_reversal_failed', 'system', err.message);
+      console.error(`Reversal failed for order ${order._id}: ${err.message}`);
+    }
+  }
+
   await order.save();
   return null;
+}
+
+// The bank decided the card dispute
+export async function handleChargebackClosed(stripeDispute) {
+  const order = await Order.findOne({
+    $or: [
+      { 'stripe.chargebackId': stripeDispute.id },
+      { 'stripe.chargeId': stripeDispute.charge },
+      { 'stripe.paymentIntentId': stripeDispute.payment_intent },
+    ],
+  });
+  if (!order) return null;
+
+  const won = stripeDispute.status === 'won';
+  order.log(won ? 'chargeback_won' : 'chargeback_lost', 'stripe', stripeDispute.id);
+
+  // Paid-out order: give the seller their money back if we won
+  if (order.status === 'completed' && order.stripe.reversedOre > 0 && won) {
+    const seller = await User.findById(order.seller);
+    if (seller?.stripe?.accountId) {
+      try {
+        const transfer = await stripe.transfers.create(
+          {
+            amount: order.stripe.reversedOre,
+            currency: order.amounts.currency || 'nok',
+            destination: seller.stripe.accountId,
+            transfer_group: `order_${order._id}`,
+            description: `Qup Market order ${order._id} (card dispute won)`,
+            metadata: { orderId: order._id.toString(), reason: 'chargeback_won' },
+          },
+          { idempotencyKey: `chargeback-won-${stripeDispute.id}` }
+        );
+        order.log('payout_restored', 'system', transfer.id);
+        order.stripe.reversedOre = 0;
+      } catch (err) {
+        order.log('payout_restore_failed', 'system', err.message);
+      }
+    }
+    await order.save();
+    return order;
+  }
+
+  // Frozen order with a chargeback case: close it with the bank's decision
+  const dispute = await Dispute.findOne({ order: order._id, source: 'chargeback', status: 'open' });
+  if (dispute && order.status === 'disputed') {
+    if (won) {
+      order.status = dispute.previousOrderStatus;
+      if (order.status === 'shipped') {
+        const minRelease = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000);
+        if (!order.autoReleaseAt || order.autoReleaseAt < minRelease) order.autoReleaseAt = minRelease;
+      }
+    } else {
+      order.status = 'refunded';
+      order.completedAt = new Date();
+      await returnListingToSeller(order);
+    }
+    await order.save();
+
+    dispute.status = 'resolved';
+    dispute.resolution = won ? 'chargeback_won' : 'chargeback_lost';
+    dispute.resolvedBy = 'admin';
+    dispute.resolvedAt = new Date();
+    dispute.refundOre = won ? 0 : order.amounts.totalOre;
+    dispute.messages.push({
+      role: 'system',
+      text: won
+        ? 'The bank decided in the seller’s favour. The order continues as normal.'
+        : 'The bank refunded the buyer. The order is closed.',
+    });
+    await dispute.save();
+    return order;
+  }
+
+  await order.save();
+  return order;
 }

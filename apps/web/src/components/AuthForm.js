@@ -61,6 +61,13 @@ export default function AuthForm({ mode }) {
           />
         </Field>
         {error && <p role="alert" className="rounded-lg bg-alert/10 px-3 py-2.5 text-sm text-alert">{error}</p>}
+        {!isLogin && (
+          <p className="text-[13px] text-slate">
+            By creating an account you accept the{' '}
+            <Link href="/terms" target="_blank" className="underline underline-offset-4">terms of use</Link> and the{' '}
+            <Link href="/privacy" target="_blank" className="underline underline-offset-4">privacy policy</Link>.
+          </p>
+        )}
         <button className="btn-primary w-full py-3 text-base" disabled={busy}>
           {busy ? (isLogin ? 'Logging in…' : 'Creating account…') : isLogin ? 'Log in' : 'Create account'}
         </button>

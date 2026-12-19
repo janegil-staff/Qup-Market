@@ -55,6 +55,8 @@ const orderSchema = new mongoose.Schema(
     amounts: {
       itemOre: { type: Number, required: true },
       shippingOre: { type: Number, default: 0 },
+      buyerFeeOre: { type: Number, default: 0 },
+      sellerFeeOre: { type: Number, default: 0 },
       totalOre: { type: Number, required: true },
       platformFeeOre: { type: Number, required: true },
       sellerPayoutOre: { type: Number, required: true },
@@ -68,6 +70,9 @@ const orderSchema = new mongoose.Schema(
       chargeId: String,
       transferId: String,
       refundId: String,
+      reversalId: String, // transfer reversal after a chargeback
+      reversedOre: { type: Number, default: 0 },
+      chargebackId: String,
     },
 
     tracking: {

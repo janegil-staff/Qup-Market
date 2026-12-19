@@ -17,6 +17,7 @@ function publicOrder(order, role) {
   if (role === 'buyer') {
     delete json.amounts.platformFeeOre;
     delete json.amounts.sellerPayoutOre;
+    delete json.amounts.sellerFeeOre;
   }
   return { ...json, role };
 }
@@ -116,6 +117,7 @@ export async function checkout(req, res, next) {
           transfer_group: `order_${order._id}`,
           description: `Qup Market: ${listing.title}`.slice(0, 200),
           receipt_email: buyer.email,
+          statement_descriptor_suffix: 'MARKET',
           metadata: {
             orderId: order._id.toString(),
             listingId: listing._id.toString(),

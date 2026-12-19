@@ -6,6 +6,7 @@ import { formatPrice, formatDate, CATEGORY_LABELS, CONDITION_LABELS } from '@/li
 import ImageGallery from '@/components/ImageGallery';
 import PriceTag from '@/components/PriceTag';
 import Stars from '@/components/Stars';
+import { buyerFee, DEFAULT_CONFIG } from '@/lib/fees';
 
 export async function generateMetadata({ params }) {
   const { id } = await params;
@@ -21,8 +22,12 @@ export async function generateMetadata({ params }) {
 
 export default async function ListingPage({ params }) {
   const { id } = await params;
-  const data = await serverGet(`/api/listings/${id}`, { revalidate: 10 });
+  const [data, cfg] = await Promise.all([
+    serverGet(`/api/listings/${id}`, { revalidate: 10 }),
+    serverGet('/api/config', { revalidate: 300 }),
+  ]);
   if (!data?.listing) notFound();
+  const config = cfg?.fees ? cfg : DEFAULT_CONFIG;
 
   const l = data.listing;
   const seller = l.seller;
@@ -47,7 +52,16 @@ export default async function ListingPage({ params }) {
         <div className="space-y-8 lg:sticky lg:top-24 lg:self-start">
           <div className="space-y-4">
             <h1 className="text-3xl font-extrabold leading-tight sm:text-4xl">{l.title}</h1>
-            <PriceTag ore={l.priceOre} size="lg" className="-ml-1" />
+            <div className="space-y-1.5">
+              <PriceTag ore={l.priceOre} size="lg" className="-ml-1" />
+              <p className="text-sm text-slate">
+                {formatPrice(l.priceOre + buyerFee(l.priceOre, config))} with{' '}
+                <Link href="/buyer-protection" className="underline decoration-frost underline-offset-4 hover:text-ink">
+                  buyer protection
+                </Link>
+                , plus shipping
+              </p>
+            </div>
           </div>
 
           <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-frost bg-frost text-sm">

@@ -1,10 +1,16 @@
 // apps/web/src/components/checkout/OrderSummary.js
+'use client';
 import Image from 'next/image';
+import Link from 'next/link';
 import { formatPrice, CONDITION_LABELS } from '@/lib/format';
+import { buyerFee } from '@/lib/fees';
+import { useConfig } from '@/lib/useConfig';
 
 export default function OrderSummary({ listing, delivery }) {
+  const config = useConfig();
   const shippingOre = delivery === 'shipping' ? listing.shipping?.priceOre || 0 : 0;
-  const total = listing.priceOre + shippingOre;
+  const protectionOre = buyerFee(listing.priceOre, config);
+  const total = listing.priceOre + shippingOre + protectionOre;
 
   return (
     <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start">
@@ -26,6 +32,14 @@ export default function OrderSummary({ listing, delivery }) {
         <Row
           label={delivery === 'pickup' ? 'Pickup' : 'Shipping'}
           value={shippingOre ? formatPrice(shippingOre) : 'Free'}
+        />
+        <Row
+          label={
+            <Link href="/buyer-protection" target="_blank" className="underline decoration-frost underline-offset-4 hover:decoration-ink">
+              Buyer protection
+            </Link>
+          }
+          value={formatPrice(protectionOre)}
         />
       </dl>
       <div className="flex items-baseline justify-between">

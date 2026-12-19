@@ -9,6 +9,7 @@ import Field from '@/components/Field';
 import Button from '@/components/Button';
 import Chips from '@/components/Chips';
 import PhotoPicker from './PhotoPicker';
+import { buyerFee, sellerFee, useConfig } from '@/lib/fees';
 
 const EMPTY = {
   title: '',
@@ -53,6 +54,7 @@ function validate(f, publishing) {
 }
 
 export default function ListingForm({ listing, canSell, onNeedOnboarding, onSaved, header }) {
+  const config = useConfig();
   const [form, setForm] = useState(listing ? fromListing(listing) : EMPTY);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState('');
@@ -134,7 +136,8 @@ export default function ListingForm({ listing, canSell, onNeedOnboarding, onSave
   };
 
   const price = toNumber(form.price) || 0;
-  const fee = Math.round(price * 5);
+  const fee = sellerFee(Math.round(price * 100), config);
+  const protection = buyerFee(Math.round(price * 100), config);
   const isActive = listing?.status === 'active';
 
   return (
@@ -186,7 +189,8 @@ export default function ListingForm({ listing, canSell, onNeedOnboarding, onSave
           {price > 0 && (
             <Text style={styles.payout}>
               You get <Text style={{ color: colors.ink, fontFamily: 'InstrumentSans_600SemiBold' }}>{formatPrice(price * 100 - fee)}</Text>{' '}
-              for the item (Qup Market fee 5 %: {formatPrice(fee)}), plus shipping.
+              for the item, plus shipping{fee ? ` (Qup Market fee: ${formatPrice(fee)})` : ''}. The buyer pays{' '}
+              {formatPrice(protection)} for buyer protection on top.
             </Text>
           )}
         </Section>

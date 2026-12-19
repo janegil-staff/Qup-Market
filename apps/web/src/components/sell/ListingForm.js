@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
 import { CATEGORY_LABELS, CONDITION_LABELS, formatPrice } from '@/lib/format';
 import PhotoUploader from './PhotoUploader';
+import { buyerFee, sellerFee } from '@/lib/fees';
+import { useConfig } from '@/lib/useConfig';
 
 const EMPTY = {
   title: '',
@@ -71,6 +73,7 @@ function validate(f, publishing) {
  */
 export default function ListingForm({ listing, canSell, onNeedOnboarding }) {
   const router = useRouter();
+  const config = useConfig();
   const [form, setForm] = useState(listing ? fromListing(listing) : EMPTY);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState('');
@@ -127,7 +130,8 @@ export default function ListingForm({ listing, canSell, onNeedOnboarding }) {
   };
 
   const price = Number(form.price) || 0;
-  const fee = Math.round(price * 0.05 * 100);
+  const fee = sellerFee(Math.round(price * 100), config);
+  const protection = buyerFee(Math.round(price * 100), config);
   const isActive = listing?.status === 'active';
 
   return (
@@ -199,8 +203,9 @@ export default function ListingForm({ listing, canSell, onNeedOnboarding }) {
 
         {price > 0 && (
           <div className="rounded-xl bg-slate-50 p-3 text-sm text-slate-600">
-            You get <span className="font-semibold text-ink">{formatPrice(price * 100 - fee)}</span> for the item
-            (Qup Market fee 5 %: {formatPrice(fee)}), plus shipping.
+            You get <span className="font-semibold text-ink">{formatPrice(price * 100 - fee)}</span> for the item, plus
+            shipping{fee ? ` (Qup Market fee: ${formatPrice(fee)})` : ''}. The buyer pays {formatPrice(protection)} for buyer
+            protection on top.
           </div>
         )}
       </Section>

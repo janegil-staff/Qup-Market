@@ -6,6 +6,7 @@ import { useAuth } from '@/context/AuthContext';
 import { colors, type } from '@/theme';
 import Field from './Field';
 import Button from './Button';
+import { openPage } from '@/lib/links';
 
 export default function AuthForm({ mode }) {
   const isLogin = mode === 'login';
@@ -57,6 +58,19 @@ export default function AuthForm({ mode }) {
           onSubmitEditing={submit}
         />
         {error ? <Text style={[type.small, { color: colors.alert }]}>{error}</Text> : null}
+        {!isLogin && (
+          <Text style={type.small}>
+            By creating an account you accept the{' '}
+            <Text style={{ color: colors.ink, textDecorationLine: 'underline' }} onPress={() => openPage('/terms')}>
+              terms of use
+            </Text>{' '}
+            and the{' '}
+            <Text style={{ color: colors.ink, textDecorationLine: 'underline' }} onPress={() => openPage('/privacy')}>
+              privacy policy
+            </Text>
+            .
+          </Text>
+        )}
         <Button title={isLogin ? 'Log in' : 'Create account'} onPress={submit} loading={busy} />
         <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6, marginTop: 8 }}>
           <Text style={type.small}>{isLogin ? 'No account yet?' : 'Already have an account?'}</Text>
