@@ -21,6 +21,7 @@ const userSchema = new mongoose.Schema(
     stripe: { type: stripeSchema, default: () => ({}) },
     ratingAvg: { type: Number, default: 0 },
     ratingCount: { type: Number, default: 0 },
+    pushTokens: { type: [String], default: [], select: false },
   },
   { timestamps: true }
 );

@@ -123,4 +123,13 @@ orderSchema.set('toJSON', {
   },
 });
 
+// Push notification whenever the status changes (never blocks saving)
+orderSchema.pre('save', function markStatusChange() {
+  this.$locals.statusChanged = !this.isNew && this.isModified('status');
+});
+orderSchema.post('save', function notifyStatusChange(doc) {
+  if (!doc.$locals.statusChanged) return;
+  import('../services/notify.js').then((m) => m.onOrderStatus(doc)).catch(() => {});
+});
+
 export default mongoose.model('Order', orderSchema);

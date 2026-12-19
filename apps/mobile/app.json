@@ -40,6 +40,12 @@
           "merchantIdentifier": "merchant.com.qup.market",
           "enableGooglePay": true
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#13233A"
+        }
       ]
     ],
     "experiments": {

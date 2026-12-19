@@ -17,6 +17,7 @@ export default function TabsLayout() {
     >
       <Tabs.Screen name="index" options={{ title: 'Browse', tabBarIcon: ({ color }) => <Icon name="search" color={color} /> }} />
       <Tabs.Screen name="sell" options={{ title: 'Sell', tabBarIcon: ({ color }) => <Icon name="tag" color={color} /> }} />
+      <Tabs.Screen name="orders" options={{ title: 'Orders', tabBarIcon: ({ color }) => <Icon name="box" color={color} /> }} />
       <Tabs.Screen name="account" options={{ title: 'Account', tabBarIcon: ({ color }) => <Icon name="user" color={color} /> }} />
     </Tabs>
   );

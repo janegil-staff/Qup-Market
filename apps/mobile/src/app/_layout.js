@@ -12,6 +12,7 @@ import {
 } from '@expo-google-fonts/instrument-sans';
 import { StripeProvider } from '@stripe/stripe-react-native';
 import { AuthProvider } from '@/context/AuthContext';
+import PushListener from '@/components/PushListener';
 import { MERCHANT_ID, STRIPE_PUBLISHABLE_KEY } from '@/lib/stripe';
 import { colors, fonts } from '@/theme';
 
@@ -35,6 +36,7 @@ export default function RootLayout() {
   return (
     <StripeProvider publishableKey={STRIPE_PUBLISHABLE_KEY} merchantIdentifier={MERCHANT_ID} urlScheme="qupmarket">
     <AuthProvider>
+      <PushListener />
       <StatusBar style="dark" />
       <Stack
         screenOptions={{
@@ -53,6 +55,9 @@ export default function RootLayout() {
         <Stack.Screen name="edit/[id]" options={{ title: "Edit listing" }} />
         <Stack.Screen name="checkout/[id]" options={{ title: "Checkout" }} />
         <Stack.Screen name="checkout/done" options={{ title: "", headerBackVisible: false, gestureEnabled: false }} />
+        <Stack.Screen name="order/[id]" options={{ title: "Order" }} />
+        <Stack.Screen name="report/[orderId]" options={{ title: "Report a problem", presentation: "modal" }} />
+        <Stack.Screen name="dispute/[id]" options={{ title: "Case" }} />
         <Stack.Screen name="login" options={{ presentation: 'modal', title: 'Log in' }} />
         <Stack.Screen name="register" options={{ presentation: 'modal', title: 'Create an account' }} />
       </Stack>

@@ -62,4 +62,14 @@ disputeSchema.set('toJSON', {
   },
 });
 
+// Push notification for new messages in a case
+disputeSchema.pre('save', function markNewMessage() {
+  this.$locals.newMessage = !this.isNew && this.isModified('messages');
+});
+disputeSchema.post('save', function notifyNewMessage(doc) {
+  if (!doc.$locals.newMessage) return;
+  const last = doc.messages[doc.messages.length - 1];
+  import('../services/notify.js').then((m) => m.onDisputeMessage(doc, last)).catch(() => {});
+});
+
 export default mongoose.model('Dispute', disputeSchema);

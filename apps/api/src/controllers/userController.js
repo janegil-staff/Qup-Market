@@ -36,3 +36,30 @@ export async function getPublicProfile(req, res, next) {
     next(err);
   }
 }
+
+const EXPO_TOKEN = /^Expo(nent)?PushToken\[[^\]]+\]$/;
+
+// POST /api/users/me/push-token  { token }
+export async function savePushToken(req, res, next) {
+  try {
+    const { token } = req.body || {};
+    if (!EXPO_TOKEN.test(String(token || ''))) return res.status(400).json({ error: 'Invalid push token' });
+    // One device belongs to one account at a time
+    await User.updateMany({ pushTokens: token }, { $pull: { pushTokens: token } });
+    await User.updateOne({ _id: req.user._id }, { $addToSet: { pushTokens: token } });
+    res.json({ ok: true });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// DELETE /api/users/me/push-token  { token }  (on log out)
+export async function removePushToken(req, res, next) {
+  try {
+    const { token } = req.body || {};
+    await User.updateOne({ _id: req.user._id }, { $pull: { pushTokens: token } });
+    res.json({ ok: true });
+  } catch (err) {
+    next(err);
+  }
+}

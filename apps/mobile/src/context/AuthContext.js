@@ -1,6 +1,7 @@
 // apps/mobile/src/context/AuthContext.js
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { api, loadToken, saveToken } from '@/lib/api';
+import { unregisterPush } from '@/lib/push';
 
 const AuthContext = createContext(null);
 
@@ -41,6 +42,7 @@ export function AuthProvider({ children }) {
   };
 
   const logout = async () => {
+    await unregisterPush();
     await saveToken(null);
     setUser(null);
   };
