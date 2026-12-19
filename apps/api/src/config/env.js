@@ -23,11 +23,19 @@ export const env = {
   jwtSecret: process.env.JWT_SECRET,
   clientUrl: process.env.CLIENT_URL || 'http://localhost:3000',
   stripeSecretKey: process.env.STRIPE_SECRET_KEY,
+  stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET,
   stripeConnectWebhookSecret: process.env.STRIPE_CONNECT_WEBHOOK_SECRET,
   cloudinary: {
     cloudName: process.env.CLOUDINARY_CLOUD_NAME,
     apiKey: process.env.CLOUDINARY_API_KEY,
     apiSecret: process.env.CLOUDINARY_API_SECRET,
     folder: process.env.CLOUDINARY_FOLDER || 'qup-market/listings',
+  },
+  orders: {
+    platformFeePercent: Number(process.env.PLATFORM_FEE_PERCENT ?? 5),
+    // How long a listing stays reserved while the buyer pays
+    paymentWindowMinutes: Number(process.env.PAYMENT_WINDOW_MINUTES ?? 30),
+    // Days after "shipped" before money is released automatically (step 4)
+    autoReleaseDays: Number(process.env.AUTO_RELEASE_DAYS ?? 7),
   },
 };

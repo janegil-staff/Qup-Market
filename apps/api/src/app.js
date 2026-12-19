@@ -8,6 +8,7 @@ import authRoutes from './routes/authRoutes.js';
 import connectRoutes from './routes/connectRoutes.js';
 import uploadRoutes from './routes/uploadRoutes.js';
 import listingRoutes from './routes/listingRoutes.js';
+import orderRoutes from './routes/orderRoutes.js';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
 
 const app = express();
@@ -25,6 +26,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/connect', connectRoutes);
 app.use('/api/uploads', uploadRoutes);
 app.use('/api/listings', listingRoutes);
+app.use('/api/orders', orderRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

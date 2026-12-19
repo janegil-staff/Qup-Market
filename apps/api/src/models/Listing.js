@@ -40,6 +40,8 @@ const listingSchema = new mongoose.Schema(
     },
     pickup: { type: Boolean, default: false },
     status: { type: String, enum: STATUSES, default: 'draft', index: true },
+    // The order currently holding this listing (while reserved or sold)
+    reservedOrder: { type: mongoose.Schema.Types.ObjectId, ref: 'Order', default: null },
     publishedAt: Date,
     views: { type: Number, default: 0 },
   },
